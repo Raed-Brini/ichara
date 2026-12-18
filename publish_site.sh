@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 python site_build/build.py
 rm -rf docs && mkdir -p docs/media
 cp index.html thumb.jpg docs/
+cp Ichara_Research_Paper_Raed_Brini.pdf docs/
 cp -r media/hero media/anat docs/media/
 cp media/person_*.webp docs/media/
 # absolute URLs so link previews (WhatsApp, LinkedIn, email) show the image

@@ -605,6 +605,7 @@ footer .logo{color:var(--ink)}
       <span class="pill" data-t="rs_ey">For researchers</span>
       <h2 data-t="rs_t">The method, <em>in the open.</em></h2>
       <p data-t="rs_p">Everything needed to judge, repeat or improve the prototype: what goes in, how it learns, what the data contains, and where the evidence is still thin.</p>
+      <div class="cta"><a class="btn" href="Ichara_Research_Paper_Raed_Brini.pdf" target="_blank" rel="noopener" data-t="rs_pdf">Read the paper (PDF)</a><a class="btn ghost" href="https://github.com/Raed-Brini/ichara" target="_blank" rel="noopener" data-t="rs_code">Code on GitHub</a></div>
     </div>
     <div class="rgrid">
       <div class="card">
@@ -636,7 +637,7 @@ footer .logo{color:var(--ink)}
         <ol>
           <li data-t="lm1">All 119 recordings come from one signer, so 19/19 says nothing yet about new people.</li>
           <li data-t="lm2">The test split contained only 2 of the 3 signs.</li>
-          <li data-t="lm3">The best checkpoint was chosen on the same held-out set it was scored on, which makes the score optimistic.</li>
+          <li data-t="lm3">A model given no hand landmarks still scores 84%, so the prototype does not yet prove that it reads hand shape.</li>
           <li data-t="lm4">Three isolated words are not a language: no sentences, facial grammar or regional variants yet.</li>
         </ol>
         <h3 class="nx" data-t="nx_t">The next experiment</h3>
@@ -644,13 +645,14 @@ footer .logo{color:var(--ink)}
       </div>
     </div>
     <div class="card cite">
-      <div><h3 data-t="ci_t">Cite this work</h3><p data-t="ci_p">Prototype and dataset description, December 2026.</p></div>
+      <div><h3 data-t="ci_t">Cite this work</h3><p data-t="ci_p">Research paper, December 2026. Under leave-one-session-out cross-validation the model reaches 86.3% balanced accuracy.</p><p style="margin-top:12px"><a class="btn ghost" href="Ichara_Research_Paper_Raed_Brini.pdf" target="_blank" rel="noopener" data-t="rs_pdf2">Download PDF</a></p></div>
 <pre><code>@misc{brini2026ichara,
   author = {Raed Brini},
-  title  = {Ichara: Recognising Tunisian Sign Language
-            from Webcam Landmarks},
+  title  = {Recognising Tunisian Sign Language from
+            Webcam Landmarks: a Real-Time Pipeline
+            and a Leakage-Aware Evaluation},
   year   = {2026},
-  note   = {Prototype and open dataset in progress}
+  note   = {https://github.com/Raed-Brini/ichara}
 }</code></pre>
     </div>
   </div>
@@ -891,9 +893,9 @@ po_a3:"Rendu en pose longue d’une personne 3D qui signe El hamdoulillah : une 
 rs_ey:"Pour les chercheurs",rs_t:"La méthode, <em>à découvert.</em>",rs_p:"Tout ce qu’il faut pour juger, refaire ou améliorer le prototype : ce qui entre, comment il apprend, ce que contient la donnée, et où les preuves restent minces.",
 mc_t:"Fiche du modèle",mc1:"Entrée",mc2:"Architecture",mc2v:"GRU, 2 couches, 128 unités → 64 → softmax",mc3:"Régularisation",mc3v:"Dropout 0,2 (GRU), 0,3 (tête)",mc4:"Entraînement",mc4v:"Adam, lr 0,001, lots de 8, 40 époques, perte pondérée par classe",mc5:"Augmentation",mc5v:"Vitesse ±15 %, échelle ±10 %, rotation ±0,1 rad ; pas de miroir",mc6:"Découpage",mc6v:"80/20 par session d’enregistrement (GroupShuffleSplit)",mc7:"Décision",mc7v:"Parler seulement si la confiance ≥ 0,5",
 dc_t:"Fiche des données",dc1:"Contenu",dc1v:"Uniquement des points MediaPipe Holistic",dc2:"Par image",dc2v:"2 × 21 points de main, 8 du visage, 5 du corps, + vitesses",dc3:"Normalisation",dc3v:"Centre des épaules, divisé par leur largeur",dc4:"Taille aujourd’hui",dc4v:"119 séquences, 3 signes, 9 sessions",dc5:"Signeurs aujourd’hui",dc5v:"1 (le fondateur)",dc6:"Données personnelles",dc6v:"Ni image, ni son, ni nom ; identifiant anonyme",dc7:"Consentement",dc7v:"Accord écrit avant chaque future session",
-lm_t:"Limites connues",lm1:"Les 119 enregistrements viennent d’un seul signeur : 19/19 ne dit encore rien sur de nouvelles personnes.",lm2:"Le jeu de test ne contenait que 2 des 3 signes.",lm3:"Le meilleur modèle a été choisi sur le même jeu de test que celui qui le note, ce qui rend le score optimiste.",lm4:"Trois mots isolés ne font pas une langue : pas encore de phrases, de grammaire du visage ni de variantes régionales.",
+lm_t:"Limites connues",lm1:"Les 119 enregistrements viennent d’un seul signeur : 19/19 ne dit encore rien sur de nouvelles personnes.",lm2:"Le jeu de test ne contenait que 2 des 3 signes.",lm3:"Un modèle privé des points de la main obtient encore 84 % : le prototype ne prouve donc pas encore qu’il lit la forme de la main.",lm4:"Trois mots isolés ne font pas une langue : pas encore de phrases, de grammaire du visage ni de variantes régionales.",
 nx_t:"La prochaine expérience",nx_p:"Enregistrer 10 signeurs sourds sur 20 signes du quotidien, puis publier la précision « un signeur exclu » avec une matrice de confusion, sur un jeu de test jamais utilisé pour choisir le modèle.",
-ci_t:"Citer ce travail",ci_p:"Prototype et description de la base, décembre 2026.",
+ci_t:"Citer ce travail",ci_p:"Article de recherche, décembre 2026. En validation croisée par session, le modèle atteint 86,3 % de précision équilibrée.",rs_pdf:"Lire l’article (PDF)",rs_pdf2:"Télécharger le PDF",rs_code:"Le code sur GitHub",
 fo_ey:"Qui est derrière",fo_r:"Fondateur · Tunisie",
 fo_p1:"Ichara est né d’une question simple : si un ordinateur comprend une voix, pourquoi ne comprend-il pas la langue que des milliers de Tunisiens parlent avec leurs mains ?",
 fo_p2:"J’ai conçu la représentation en 333 nombres, écrit l’outil d’enregistrement, enregistré les 119 premiers exemples, entraîné le modèle et construit le traducteur en direct qui prononce le résultat. Le prototype fonctionne. Le faire fonctionner pour tous demande maintenant des signeurs sourds, des interprètes, des enseignants et des chercheurs, et c’est la partie que je ne peux pas faire seul."});
@@ -912,9 +914,9 @@ po_a3:"صورة بتعريض طويل لشخص ثلاثي الأبعاد يؤد�
 rs_ey:"للباحثين",rs_t:"المنهجيّة، <em>بكلّ شفافيّة.</em>",rs_p:"كلّ ما يلزم لتقييم النموذج الأوّلي أو إعادته أو تحسينه: ما يدخله، وكيف يتعلّم، وما تحتويه البيانات، وأين لا تزال الأدلّة ضعيفة.",
 mc_t:"بطاقة النموذج",mc1:"المُدخل",mc2:"البنية",mc2v:"GRU، طبقتان، 128 وحدة ← 64 ← softmax",mc3:"التنظيم",mc3v:"Dropout ‏0.2 (GRU)، 0.3 (الرأس)",mc4:"التدريب",mc4v:"Adam، معدّل تعلّم 0.001، دفعات من 8، ‏40 دورة، خسارة موزونة حسب الفئة",mc5:"الإثراء",mc5v:"السرعة ±15٪، الحجم ±10٪، الدوران ±0.1 راديان؛ دون انعكاس",mc6:"التقسيم",mc6v:"80/20 حسب جلسة التسجيل (GroupShuffleSplit)",mc7:"القرار",mc7v:"النطق فقط إذا كانت الثقة ≥ 0.5",
 dc_t:"بطاقة البيانات",dc1:"المحتوى",dc1v:"نقاط MediaPipe Holistic فقط",dc2:"لكلّ صورة",dc2v:"2 × 21 نقطة لليدين، 8 للوجه، 5 للجسم، مع السرعات",dc3:"التطبيع",dc3v:"منتصف الكتفين، مقسومًا على عرضهما",dc4:"الحجم اليوم",dc4v:"119 تسلسلًا، 3 إشارات، 9 جلسات",dc5:"المؤدّون اليوم",dc5v:"1 (المؤسّس)",dc6:"البيانات الشخصيّة",dc6v:"لا صور ولا صوت ولا أسماء؛ معرّف مجهول",dc7:"الموافقة",dc7v:"موافقة كتابيّة قبل كلّ جلسة قادمة",
-lm_t:"الحدود المعروفة",lm1:"التسجيلات الـ119 كلّها من مؤدٍّ واحد، لذا لا تقول نتيجة 19/19 شيئًا بعد عن أشخاص جدد.",lm2:"لم تتضمّن مجموعة الاختبار سوى إشارتين من ثلاث.",lm3:"اختير أفضل نموذج على نفس مجموعة الاختبار التي قُيِّم عليها، ممّا يجعل النتيجة متفائلة.",lm4:"ثلاث كلمات منفصلة ليست لغة: لا جمل ولا قواعد الوجه ولا متغيّرات جهويّة بعد.",
+lm_t:"الحدود المعروفة",lm1:"التسجيلات الـ119 كلّها من مؤدٍّ واحد، لذا لا تقول نتيجة 19/19 شيئًا بعد عن أشخاص جدد.",lm2:"لم تتضمّن مجموعة الاختبار سوى إشارتين من ثلاث.",lm3:"نموذج لا يرى نقاط اليد إطلاقًا يحقّق مع ذلك 84٪، لذا لا يثبت النموذج الأوّلي بعد أنّه يقرأ شكل اليد.",lm4:"ثلاث كلمات منفصلة ليست لغة: لا جمل ولا قواعد الوجه ولا متغيّرات جهويّة بعد.",
 nx_t:"التجربة القادمة",nx_p:"تسجيل 10 مؤدّين صمّ على 20 إشارة يوميّة، ثمّ نشر الدقّة مع استبعاد مؤدٍّ في كلّ مرّة ومصفوفة الالتباس، على مجموعة اختبار لم تُستعمل أبدًا لاختيار النموذج.",
-ci_t:"استشهد بهذا العمل",ci_p:"النموذج الأوّلي ووصف قاعدة البيانات، ديسمبر 2026.",
+ci_t:"استشهد بهذا العمل",ci_p:"ورقة بحثيّة، ديسمبر 2026. في التحقّق المتقاطع حسب الجلسة، يحقّق النموذج دقّة متوازنة قدرها 86.3٪.",rs_pdf:"اقرأ الورقة البحثيّة (PDF)",rs_pdf2:"تنزيل PDF",rs_code:"الشيفرة على GitHub",
 fo_ey:"من وراء المشروع",fo_r:"المؤسّس · تونس",
 fo_p1:"بدأت «إشارة» بسؤال بسيط: إذا كان الحاسوب يفهم الصوت، فلماذا لا يفهم اللغة التي يتكلّمها آلاف التونسيّين بأيديهم؟",
 fo_p2:"صمّمتُ التمثيل بـ333 رقمًا، وكتبتُ أداة التسجيل، وسجّلتُ الأمثلة الـ119 الأولى، ودرّبتُ النموذج، وبنيتُ المترجم المباشر الذي ينطق النتيجة. النموذج الأوّلي يعمل. أمّا جعله يعمل للجميع فيحتاج الآن إلى مؤدّين صمّ ومترجمين ومعلّمين وباحثين، وهذا هو الجزء الذي لا أستطيع إنجازه وحدي."});

@@ -4,6 +4,7 @@
       <span class="pill" data-t="rs_ey">For researchers</span>
       <h2 data-t="rs_t">The method, <em>in the open.</em></h2>
       <p data-t="rs_p">Everything needed to judge, repeat or improve the prototype: what goes in, how it learns, what the data contains, and where the evidence is still thin.</p>
+      <div class="cta"><a class="btn" href="Ichara_Research_Paper_Raed_Brini.pdf" target="_blank" rel="noopener" data-t="rs_pdf">Read the paper (PDF)</a><a class="btn ghost" href="https://github.com/Raed-Brini/ichara" target="_blank" rel="noopener" data-t="rs_code">Code on GitHub</a></div>
     </div>
     <div class="rgrid">
       <div class="card">
@@ -35,7 +36,7 @@
         <ol>
           <li data-t="lm1">All 119 recordings come from one signer, so 19/19 says nothing yet about new people.</li>
           <li data-t="lm2">The test split contained only 2 of the 3 signs.</li>
-          <li data-t="lm3">The best checkpoint was chosen on the same held-out set it was scored on, which makes the score optimistic.</li>
+          <li data-t="lm3">A model given no hand landmarks still scores 84%, so the prototype does not yet prove that it reads hand shape.</li>
           <li data-t="lm4">Three isolated words are not a language: no sentences, facial grammar or regional variants yet.</li>
         </ol>
         <h3 class="nx" data-t="nx_t">The next experiment</h3>
@@ -43,13 +44,14 @@
       </div>
     </div>
     <div class="card cite">
-      <div><h3 data-t="ci_t">Cite this work</h3><p data-t="ci_p">Prototype and dataset description, December 2026.</p></div>
+      <div><h3 data-t="ci_t">Cite this work</h3><p data-t="ci_p">Research paper, December 2026. Under leave-one-session-out cross-validation the model reaches 86.3% balanced accuracy.</p><p style="margin-top:12px"><a class="btn ghost" href="Ichara_Research_Paper_Raed_Brini.pdf" target="_blank" rel="noopener" data-t="rs_pdf2">Download PDF</a></p></div>
 <pre><code>@misc{brini2026ichara,
   author = {Raed Brini},
-  title  = {Ichara: Recognising Tunisian Sign Language
-            from Webcam Landmarks},
+  title  = {Recognising Tunisian Sign Language from
+            Webcam Landmarks: a Real-Time Pipeline
+            and a Leakage-Aware Evaluation},
   year   = {2026},
-  note   = {Prototype and open dataset in progress}
+  note   = {https://github.com/Raed-Brini/ichara}
 }</code></pre>
     </div>
   </div>
