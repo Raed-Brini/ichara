@@ -44,7 +44,7 @@ rep('<div class="score">19/19<small data-t="r_bc">held-back test clips recognise
 rep('<span data-t="ft2">Built with MediaPipe, PyTorch and Python</span>',
     '<span data-t="ft2">Built with MediaPipe, PyTorch and Python</span><span data-t="ft4">3D human: MakeHuman CC0 assets, rendered in Blender</span>')
 rep('<span data-t="ft1">An open project for Tunisian Sign Language</span>',
-    '<span><span data-t="ft1">An open project for Tunisian Sign Language</span> · Raed Brini</span>')
+    '<span><span data-t="ft1">An open project for Tunisian Sign Language</span> · © 2026 Raed Brini</span>')
 
 # ---- script: drop the old drawn figure, add data + translations + new players
 a = s.index('/* ---------- signer: skeleton + particles ---------- */')

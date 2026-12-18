@@ -1,0 +1,18 @@
+full 0.867 ± 0.019 296s
+no_velocity 0.886 ± 0.019 568s
+no_status 0.877 ± 0.023 746s
+hands_only 0.867 ± 0.018 905s
+no_hands 0.852 ± 0.016 1013s
+no_face 0.876 ± 0.008 1116s
+no_aug 0.8823529411764707
+shuffle 0.7899159663865546
+drop 0.0 0.8672268907563027
+drop 0.2 0.8756302521008404
+drop 0.4 0.8739495798319329
+drop 0.6 0.877310924369748
+drop 0.8 0.8504201680672269
+majority {'acc': 0.19327731092436976, 'f1': 0.107981220657277, 'bal': 0.1503267973856209}
+logreg_summary {'acc': 0.8235294117647058, 'f1': 0.8297476108796863, 'bal': 0.8218650855567691}
+1nn_flattened {'acc': 0.7899159663865546, 'f1': 0.7845238095238095, 'bal': 0.7748131967198905}
+original {'test_n': 18, 'test_classes': [np.str_('al hamdux'), np.str_('cvx')], 'test_sessions': [np.str_('al hamdux_session_raed_1785355838.txt'), np.str_('cvx_session_raed_1785355622.txt')], 'best_epoch_acc_mean': 0.9444444444444444, 'final_epoch_acc_mean': 0.9444444444444444, 'final_epoch_acc_std': 0.0}
+SAVED 2219.7705023288727

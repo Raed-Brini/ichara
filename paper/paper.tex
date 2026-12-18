@@ -1,0 +1,438 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[11pt]{article}
+\usepackage{url}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\definecolor{accent}{HTML}{B4501F}
+\definecolor{ink}{HTML}{1F1A17}
+\definecolor{sand}{HTML}{EFE1D2}
+\definecolor{orange}{HTML}{D9622B}
+\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\input{numbers}
+\newcommand{\LST}{LST}
+
+\title{\vspace{-1.2cm}\textbf{Recognising Tunisian Sign Language from Webcam Landmarks:\\a Real-Time Pipeline and a Leakage-Aware Evaluation}}
+\author{Raed Brini\\[2pt]\small Tunis, Tunisia}
+\date{\small December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Tunisian Sign Language (\LST) has almost no public data or software, which leaves Deaf Tunisians outside the
+progress made for a handful of large sign languages. I present an end-to-end system that recognises isolated
+\LST{} signs from an ordinary webcam and speaks them aloud, together with the pilot dataset and the evaluation
+needed to judge it honestly. Each video frame is reduced to a 333-dimensional, body-relative vector built from
+MediaPipe Holistic landmarks: positions of both hands, eight facial anchors and the upper body, expressed in
+shoulder units, plus explicit tracking-status flags and frame-to-frame velocities. A two-layer GRU classifies
+30-frame windows in real time on a laptop. A first evaluation reported 19/19 correct predictions on a single
+session-grouped split, but that split never tested one of the three signs. Under leave-one-session-out
+cross-validation over all 119 recordings, with five seeds and no selection on held-out data, the model reaches
+\FullBal{} balanced accuracy ($\pm$\FullBalSd{} points), against \LogRegBal{} for logistic regression on temporal
+summaries. Probes then qualify this number: a model given no hand landmarks at all still reaches \NoHandsBal{},
+so at this vocabulary size the signs are separable from coarse arm trajectory and face-relative position, and
+recording conditions cannot yet be ruled out as a cue; the fully trained model is also over-confident (mean
+confidence \MeanConf{}, expected calibration error \ECE{}), so a confidence threshold alone cannot make the live
+system safe. A data audit finds that \NoHandFrames{} of frames have no tracked hand. I release the code and recording tool so the dataset
+can grow with the Deaf community, which is the real bottleneck.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Tunisian Sign Language, low-resource sign language recognition, pose landmarks,
+recurrent networks, evaluation methodology, data leakage, calibration.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.86\linewidth]{figures/teaser.jpg}
+\caption{One real recording of the sign \emph{Asslema} (``hello''), the 30 frames that the model reads.
+\textbf{Left:} the tracked hand landmarks drawn as a long exposure; earlier frames fade, fingertip paths are traced.
+\textbf{Right:} the same recording retargeted onto a 3D human in Blender, used only for visualisation and
+for explaining the system to non-specialists. No video is stored: only the landmark coordinates.}
+\label{fig:teaser}
+\end{figure}
+
+\section{Introduction}
+Sign languages are complete natural languages with their own vocabulary and grammar, not gestural versions of the
+spoken language around them~\cite{bragg2019}. A sign is defined by hand shape, orientation, location relative
+to the body, movement and often facial expression, all unfolding in time. Automatic sign language recognition
+has advanced quickly for languages with large corpora, such as American, German or Turkish Sign
+Language~\cite{koller2020,li2020wlasl,joze2019msasl,sincan2020autsl}, but most of the world's sign languages
+have no public data at all. Tunisian Sign Language (\LST) is one of them: as far as I know there is no public
+dataset, model or tool for it.
+
+In this setting the scarce resource is not the algorithm but the examples, and the main risk is not a weak
+model but a misleading evaluation. With a few dozen recordings from one person, it is easy to obtain a perfect
+score that says nothing about the next signer. This paper therefore treats the evaluation as a contribution of
+equal weight to the system.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{A complete, open pipeline} for \LST{}: a recording tool that turns a webcam into a data factory,
+a shared feature extractor, a GRU classifier, an evaluation script and a live translator with speech output
+(Section~\ref{sec:system}).
+\item \textbf{A body-relative landmark representation} of 333 numbers per frame that combines normalised
+positions, explicit tracking-status flags and velocities, designed so that training and live inference use
+exactly the same code (Section~\ref{sec:features}).
+\item \textbf{A pilot \LST{} dataset} of 119 thirty-frame sequences of three everyday signs across nine sessions,
+with a data audit of tracking coverage and failure modes (Sections~\ref{sec:data} and~\ref{sec:audit}).
+\item \textbf{A leakage-aware evaluation}: leave-one-session-out cross-validation, multiple seeds, simple
+baselines, feature ablations, a shortcut probe, a temporal-order probe, robustness to tracking loss and
+calibration; and a re-analysis of the original 19/19 result. The probes show what the headline number does
+\emph{not} mean, which is as important for a pilot study as the number itself (Sections~\ref{sec:protocol}--\ref{sec:results}).
+\end{enumerate}
+
+\section{Related work}
+\paragraph{Sign language recognition.} Surveys trace the field from hand-crafted features to deep video models
+and highlight the gap between laboratory accuracy and real use~\cite{koller2020,bragg2019}. Large isolated-sign
+benchmarks such as WLASL~\cite{li2020wlasl}, MS-ASL~\cite{joze2019msasl} and AUTSL~\cite{sincan2020autsl} made
+progress measurable for a few languages; their size (thousands of signs or tens of thousands of clips, many
+signers) is precisely what low-resource languages lack.
+\paragraph{Landmark-based models.} Instead of learning from pixels, pose estimators such as
+MediaPipe~\cite{lugaresi2019} with its hand~\cite{zhang2020hands} and body~\cite{bazarevsky2020} models provide
+3D keypoints in real time on consumer hardware. Landmarks remove background, clothing and lighting from the
+problem, shrink the input by orders of magnitude and, important here, avoid storing identifiable video.
+Recurrent networks such as the GRU~\cite{cho2014} are a natural fit for short keypoint sequences and are
+small enough to train on little data.
+\paragraph{Evaluation and documentation.} Data leakage, when information about the test set reaches the training
+or selection process, is a classic source of over-optimistic results~\cite{kaufman2012}. Probabilistic outputs of
+neural networks are often miscalibrated~\cite{guo2017}, which matters when a confidence threshold decides whether
+a system speaks. Datasheets~\cite{gebru2021} and model cards~\cite{mitchell2019} propose documenting data and
+models so that others can judge their limits; I follow their spirit in Sections~\ref{sec:data} and~\ref{sec:limits}.
+
+\section{System}\label{sec:system}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 4mm,
+  box/.style={draw=ink,rounded corners=2pt,fill=sand,minimum height=9mm,align=center,font=\small,inner sep=3pt},
+  hl/.style={box,fill=orange!85,text=white,draw=orange!85},
+  arr/.style={-{Stealth[length=2mm]},thick,ink}]
+\node[box] (cam) {Webcam};
+\node[box,right=of cam] (mp) {MediaPipe\\[-1pt]Holistic};
+\node[hl,right=of mp] (fe) {Feature\\[-1pt]extractor\\[-1pt]\scriptsize 333 / frame};
+\node[box,right=of fe] (win) {30-frame\\[-1pt]window};
+\node[box,right=of win] (gru) {GRU\\[-1pt]\scriptsize 2$\times$128};
+\node[box,right=of gru] (th) {confidence\\[-1pt]$\geq 0.5$?};
+\node[box,right=of th] (tts) {speech\\[-1pt]+ text};
+\foreach \a/\b in {cam/mp,mp/fe,fe/win,win/gru,gru/th,th/tts} \draw[arr] (\a) -- (\b);
+\node[box,below=7mm of fe,fill=white] (rec) {Recording tool (\texttt{app.py}): label + signer ID, press \texttt{x}, 30 frames $\rightarrow$ one line of 9{,}990 numbers};
+\draw[arr,dashed] (fe) -- (rec);
+\end{tikzpicture}
+\caption{The live pipeline. The same feature extractor is imported by the recording tool, the trainer, the
+evaluator and the live translator, which removes training/inference skew by construction.}
+\label{fig:pipeline}
+\end{figure}
+
+The system is six short programs around one shared module (Figure~\ref{fig:pipeline}).
+\texttt{first~test.py} is the original rule-based prototype; \texttt{app.py} records data;
+\texttt{feature\_utils.py} defines the representation; \texttt{train\_model.py} trains;
+\texttt{evaluate.py} produces confusion matrices, per-signer accuracy and threshold analysis; and
+\texttt{live\_translator.py} runs recognition with text-to-speech. A replay tool, \texttt{verify\_dataset.py},
+redraws any stored sequence as a moving skeleton so that bad takes can be removed by eye.
+
+\paragraph{From hand shapes to sequences.} The first prototype checked which fingers were extended (fingertip
+above the joint below it, horizontal distance for the thumb) and mapped finger patterns to words, requiring a
+shape to be held for 15 frames. It worked as a demonstration but could only see static shapes. Real signs move,
+and two signs can share a hand shape and differ only in motion or in where the hand is relative to the face.
+This limitation motivated the sequence model.
+
+\section{Data}\label{sec:data}
+\paragraph{Recording.} Because no dataset existed, the recording tool is designed to make collection fast and
+safe. The user types a sign label and an anonymous signer ID and presses \texttt{x}; exactly 30 consecutive
+frames are captured with an on-screen counter and saved as one line in
+\path{dataset/<label>/session_<signer>_<timestamp>.txt}. Three design decisions proved important: the
+record key is ignored while a text field has focus (typing ``x'' in a label once started a recording by
+accident); audio prompts run in a background thread so the camera never freezes; and every file name encodes
+signer and session, which later makes leakage-free splitting possible. The trainer refuses an older 152-number
+format instead of silently mixing representations. The camera image is never written to disk.
+
+\paragraph{Pilot dataset.} The current dataset contains 119 sequences of three signs, \emph{El hamdoulillah}
+(51), \emph{Ça va} (39) and \emph{Asslema} (29), recorded in nine sessions (three per sign; Figure~\ref{fig:dataset}).
+All sequences were recorded by the author, under two signer IDs. Every session contains a single sign, so
+session and sign are confounded; Section~\ref{sec:protocol} explains how the evaluation accounts for this.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.95\linewidth]{figures/dataset.pdf}
+\caption{Dataset composition. \textbf{Left:} sequences per session, coloured by sign; each session holds one sign.
+\textbf{Right:} fraction of frames in which each of MediaPipe's two hand slots is tracked; the signs are almost
+entirely one-handed in this data.}
+\label{fig:dataset}
+\end{figure}
+
+\section{Representation}\label{sec:features}
+Each frame becomes a vector of 333 numbers (Table~\ref{tab:features}). I spent more time on this part than on
+the network, because with little data the representation decides what can be learned at all.
+
+\begin{table}[t]
+\centering\small
+\caption{Layout of the per-frame feature vector.}
+\label{tab:features}
+\begin{tabular}{lrl}
+\toprule
+Block & Size & Content \\
+\midrule
+Tracking status & 3 & hand slot A, hand slot B, pose: tracked (1) or carried forward (0) \\
+Hand A & 63 & 21 landmarks $\times$ $(x,y,z)$ \\
+Hand B & 63 & 21 landmarks $\times$ $(x,y,z)$ \\
+Face anchors & 24 & 8 points $\times$ 3: nose tip, chin, two points per eyebrow, mouth corners \\
+Upper body & 15 & 5 points $\times$ 3: nose, both shoulders, both elbows \\
+Velocity & 165 & frame-to-frame change of the 165 coordinates above \\
+\midrule
+Total & 333 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Body-relative normalisation.} Raw coordinates change when the signer moves in the image or sits
+further away, although the sign does not. Every landmark $\mathbf p$ is therefore expressed relative to the
+shoulders $\mathbf s_L,\mathbf s_R$:
+\begin{equation}
+\mathbf p' = \frac{\mathbf p - \tfrac12(\mathbf s_L+\mathbf s_R)}{\lVert \mathbf s_L - \mathbf s_R\rVert},
+\end{equation}
+so all values are in ``shoulder units''. If the shoulders are not visible the nose is used as anchor with a
+default scale; if nothing is visible the last valid anchor and scale are reused; and a minimum shoulder
+distance avoids division by almost zero.
+
+\paragraph{Missing hands.} When a hand leaves the frame, filling with zeros would create large, fake jumps in
+position and velocity. Instead the last valid hand is carried forward, and the status flag tells the model that
+the value is held rather than observed. This matters in practice: in this dataset \NoHandFrames{} of all frames
+have no tracked hand, and \SeqHandless{} of sequences contain at least one such frame (Section~\ref{sec:audit}).
+
+\paragraph{Velocity.} Position says where the hand is, not how it moves. For each frame,
+$\mathbf v_t = \mathbf x_t - \mathbf x_{t-1}$ with $\mathbf v_1=\mathbf 0$ is appended. The face is kept to eight
+anchors rather than all 468 points so that it can locate the hands relative to the face without drowning them.
+
+\section{Model and training}
+A two-layer GRU~\cite{cho2014} with 128 hidden units (dropout 0.2 between layers) reads the 30 frames; the
+output at the last step passes through a 64-unit ReLU layer, dropout 0.3 and a linear classifier. The model has
+about 0.29M parameters and runs in real time on a laptop. Training uses Adam~\cite{kingma2015} (learning rate
+$10^{-3}$, batch size 8, 40 epochs) in PyTorch~\cite{paszke2019}, with class-weighted cross-entropy
+$w_c=N/(K\,n_c)$ when the largest weight exceeds 1.5 times the smallest, as it does here. Augmentation, applied only
+to training data, resamples each sequence in time by $\pm15\%$ and jitters scale ($0.9$--$1.1$) and in-plane
+rotation ($\pm0.1$\,rad), applied consistently to positions and velocities. A left--right mirroring function is
+implemented but disabled, because which hand performs a sign can change its meaning; it is reserved for signs
+verified to be symmetric.
+
+\section{Evaluation protocol}\label{sec:protocol}
+\paragraph{Why the original 19/19 is not enough.} The first evaluation used one 80/20 split grouped by session
+(\texttt{GroupShuffleSplit}, seed 42) and kept the checkpoint with the best accuracy on that same split. On the
+current dataset that split holds out \OrigN{} sequences from only \OrigClasses{} of the three signs, so one sign is
+never tested, and a single small split gives no estimate of variance. Choosing the epoch on the test split is a
+second, methodological problem; in this case it happens not to change the number (re-running the protocol with
+five seeds gives \OrigBest{} with best-epoch selection and \OrigFinal{} at the final epoch), but the protocol
+below avoids it by construction.
+
+\paragraph{Leave-one-session-out (LOSO).} All results below use nine-fold cross-validation in which each fold
+holds out one entire recording session (Figure~\ref{fig:dataset}). Every one of the 119 sequences is therefore
+predicted by a model that never saw its session, every sign is tested, and near-duplicate takes from the same
+sitting cannot leak across the split. No hyper-parameter or epoch is chosen on held-out data: each model trains
+for a fixed 40 epochs with the original settings. Because each session contains one sign, a held-out session
+also removes part of that sign's training data, which makes LOSO a deliberately harder test than a random split.
+Each experiment is repeated with five seeds; I report the mean and standard deviation of accuracy,
+macro-F1 and balanced accuracy (mean per-class recall), which is the headline metric because classes are
+imbalanced.
+
+\paragraph{Probes.} Beyond baselines and ablations, three probes test what the model relies on.
+(i)~\emph{No-hands shortcut probe:} train and test with all hand features removed. If accuracy stayed high, the model
+could be exploiting session-specific posture or face cues instead of the sign.
+(ii)~\emph{Temporal-order probe:} shuffle the 30 frames of each test sequence; a model that uses motion should degrade.
+(iii)~\emph{Tracking-loss robustness:} at test time, additionally mark a fraction of frames as lost (hand carried
+forward, flag off, velocity zero), simulating harder real-world conditions.
+
+\section{Results}\label{sec:results}
+
+\begin{table}[t]
+\centering\small
+\caption{Leave-one-session-out results on all 119 sequences (mean $\pm$ s.d. over five seeds for the GRU).
+Chance balanced accuracy is 33.3\%; the majority baseline is lower because a held-out session removes examples of its own sign.}
+\label{tab:main}
+\begin{tabular}{lccc}
+\toprule
+Model & Balanced acc. & Accuracy & Macro-F1 \\
+\midrule
+Majority class & \MajBal & \MajAcc & \MajFone \\
+1-NN on flattened sequences & \KnnBal & \KnnAcc & \KnnFone \\
+Logistic regression on temporal summaries & \LogRegBal & \LogRegAcc & \LogRegFone \\
+\midrule
+GRU, no augmentation & \NoAugBal{} $\pm$ \NoAugBalSd & -- & -- \\
+\textbf{GRU, full model} & \textbf{\FullBal{}} $\pm$ \FullBalSd & \FullAcc{} $\pm$ \FullAccSd & \FullFone{} $\pm$ \FullFoneSd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Main result.} Table~\ref{tab:main} reports LOSO performance. The full model reaches \FullBal{}
+balanced accuracy, with per-sign recall of \RecAss{} (\emph{Asslema}), \RecCav{} (\emph{Ça va}) and
+\RecHam{} (\emph{El hamdoulillah}); Figure~\ref{fig:confcal} (left) shows the pooled confusion matrix. The
+logistic-regression baseline, which sees only the mean, spread and net change of each feature over time, reaches
+\LogRegBal{}; the nearest-neighbour baseline reaches \KnnBal{}. The GRU is therefore better than simple
+models, but by a few points rather than by a wide margin. (The majority baseline falls below chance because
+holding out a session removes examples of exactly the sign that session contains.)
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{.36\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/confusion.pdf}
+\end{minipage}\hfill
+\begin{minipage}[b]{.62\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ablation.pdf}
+\end{minipage}
+\caption{\textbf{Left:} confusion matrix of the full model under LOSO, pooled over five seeds (rows normalised).
+\textbf{Right:} feature ablations; each bar is a model trained and tested without the named block.}
+\label{fig:confcal}
+\end{figure}
+
+\paragraph{What carries the signal.} Figure~\ref{fig:confcal} (right) summarises the ablations, and the main
+lesson is redundancy. Removing velocities (\NoVelBal{}), status flags (\NoStatBal{}), face anchors (\NoFaceBal{})
+or augmentation (\NoAugBal{}) leaves performance within about one standard deviation of the full model, and a
+hands-only model reaches \HandsOnlyBal{}. The shortcut probe is the most informative result: with no hand
+information at all, the model still reaches \NoHandsBal{} ($\pm$\NoHandsBalSd{}). The elbows and face anchors
+move with the arm, so for three signs that differ in where the hand travels (forehead, chest, face) the coarse arm
+trajectory is enough; fine hand shape is not yet needed. Because each session contains one sign, the same probe
+also cannot exclude that session-level posture helps. Either way, the result means this pilot does not yet show
+that the model reads hand shape, which is what a larger vocabulary will require. Shuffling the 30 frames at test
+time lowers balanced accuracy from \FullBal{} to \ShufBal{} ($\pm$\ShufBalSd{}): temporal order carries part of the
+information, but much of it lies in which positions are visited.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{.37\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/robustness.pdf}
+\end{minipage}\hfill
+\begin{minipage}[b]{.61\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/calibration.pdf}
+\end{minipage}
+\caption{\textbf{Left:} balanced accuracy when an additional fraction of test frames loses hand tracking.
+\textbf{Right pair:} reliability diagram of the full model under LOSO, and coverage and accuracy on accepted
+predictions as a function of the confidence threshold used by the live translator.}
+\label{fig:robcal}
+\end{figure}
+
+\paragraph{Robustness.} With 20\%, 40\% and 60\% of test frames additionally losing hand tracking, balanced
+accuracy stays at \DropTwenty{}, \DropForty{} and \DropSixty{}, and only falls to \DropEighty{} at 80\%
+(Figure~\ref{fig:robcal}, left). Carry-forward with status flags degrades gracefully, consistent with the
+finding that arm trajectory, which is tracked by the pose model, carries most of the signal.
+
+\paragraph{Confidence and the speaking threshold.} The live translator speaks only when the top softmax
+probability is at least 0.5. After the full 40 epochs the model is strongly over-confident: under LOSO its mean
+confidence is \MeanConf{} while its accuracy is \FullAcc{}, an expected calibration error of \ECE{}. Raising the
+threshold therefore removes almost nothing: at 0.5, \CovFive{} of predictions are accepted with \AccThFive{}
+accuracy; at 0.7, \CovSeven{} with \AccThSeven{}; even at 0.9, \CovNine{} are still accepted, with \AccThNine{}
+accuracy (Figure~\ref{fig:robcal}, right). The checkpoint used in the original evaluation, saved at its best
+validation epoch, behaved in the opposite way (only 1 of 19 predictions above 0.7). Confidence therefore depends
+strongly on how long the model is trained, and should be calibrated on held-out data (for example by temperature
+scaling~\cite{guo2017}) before it is used to decide when the system speaks.
+
+\section{Data audit}\label{sec:audit}
+Re-rendering every recording as a 3D skeleton and as a retargeted 3D human (Figure~\ref{fig:teaser}) made
+several properties of the data visible that summary statistics hide.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Tracking gaps are the norm.} \NoHandFrames{} of frames have no tracked hand and rely on
+carry-forward; \SeqHandless{} of sequences contain at least one gap. The status flags are therefore not a detail
+but a large part of the input.
+\item \textbf{The signs are one-handed in practice.} Hand slot A is tracked in \TrackA{} of frames, slot B in only
+\TrackB{}.
+\item \textbf{Duplicate hands.} In \DupFrames{} of frames (\DupSeq{} of sequences) both hand slots contain the same
+hand, a tracker artefact that currently reaches the model unfiltered.
+\item \textbf{Hand slots are mostly, not always, anatomical.} Slot A lies nearer the corresponding shoulder in
+\HandLabelOK{} of tracked frames; in the rest, the mirrored webcam image or a tracker swap places it on the
+other side.
+\item \textbf{Depth rotation.} Normalisation fixes the 3D shoulder distance to exactly one unit, but when the signer
+turns, the projected shoulder width shrinks and the whole body appears smaller in the image plane for several
+frames. This is a real pose change, not a normalisation error, and it is a natural target for a rotation-invariant
+representation.
+\end{itemize}
+
+\section{Discussion and limitations}\label{sec:limits}
+\paragraph{What the results support.} Under a protocol that withholds whole sessions and never selects on
+held-out data, the representation and GRU separate the three signs well above chance and somewhat above simple
+baselines, and the system degrades gracefully when tracking is lost. The pipeline works end to end, in real time,
+on consumer hardware, without storing video.
+\paragraph{What they do not support.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Generalisation to other people.} Every recording comes from the author. LOSO measures robustness
+across sessions, not across signers; the per-signer result that matters most is still missing.
+\item \textbf{Vocabulary.} Three isolated signs are not a language. Continuous signing, non-manual grammar and
+regional variation are out of scope.
+\item \textbf{Session--sign confound.} Because each session holds one sign, a model could in principle learn
+session conditions. Future sessions should mix all signs, so that session and sign are no longer aligned.
+\item \textbf{What the model attends to.} The no-hands probe shows that three signs can be told apart from arm
+trajectory alone, and the session--sign confound means recording conditions may also help. Hand-shape recognition,
+the core of a real vocabulary, is not yet demonstrated.
+\item \textbf{Calibration.} The fully trained model is over-confident, so the speaking threshold is not a reliable
+safety mechanism until confidence is calibrated.
+\item \textbf{Engineering details.} Training sequences start with zero velocity while the live sliding window does
+not; speech currently blocks the video loop; and the same word cannot be spoken twice in a row. Each has a
+known fix.
+\end{itemize}
+
+\paragraph{Ethics.} Sign language technology has a history of being built \emph{for} Deaf people rather than
+\emph{with} them~\cite{bragg2019}. This project is positioned as a tool to support human interpreters, not to replace
+them. The next phase depends on recording sessions organised with Deaf associations, written consent before
+every session, anonymous signer identifiers, and Deaf reviewers who decide which signs and variants are correct.
+Storing landmarks instead of video limits the personal data that is collected, although landmark data can still
+carry identifying traits of a signer and should be shared under clear terms.
+
+\section{Future work}
+The protocol in this paper is ready for the data it is missing. The next experiment is to record at least ten Deaf
+signers on twenty everyday signs, with signs mixed within sessions, and to report leave-one-signer-out accuracy
+on a test set never used for model selection, with a separate validation split for choosing epochs and
+thresholds. Further steps are filtering duplicate-hand frames, a rotation-aware normalisation, a ``no sign''
+class so the translator stays quiet between signs, temperature scaling~\cite{guo2017} for the speaking threshold,
+mirroring only for signs verified as symmetric, and continuous recognition with output in Arabic script.
+
+\section{Conclusion}
+I built and documented a complete pipeline for recognising Tunisian Sign Language from webcam landmarks, a pilot
+dataset, and an evaluation that withstands the obvious ways a small study can fool itself. Re-examining my own
+first result changed its meaning: under a stricter protocol the score falls from 19/19 to \FullBal{} balanced
+accuracy, and the probes show that, with three signs, even a model without hand landmarks does almost as well.
+That is not a failure of the pipeline but a precise statement of what the next dataset must test. The parts I consider most useful are the shared
+body-relative representation with explicit tracking flags, the session-aware evaluation, and the recording tool,
+because the main obstacle for \LST{} is not modelling but data. Growing that data together with the Deaf
+community is the next step.
+
+\paragraph{Reproducibility.} All experiments run from \texttt{paper/experiments/} (\texttt{audit.py},
+\texttt{experiments.py}, \texttt{figures.py}); every number in this paper is generated from their output. The
+full set of experiments took about \Runtime{} minutes on a laptop with an NVIDIA RTX 5060 GPU.
+
+\paragraph{Acknowledgements.} The experiment scripts, figures and the editing of this manuscript were prepared
+with the help of an AI assistant (Claude, Anthropic). The system design, code, data collection and the original
+analysis are the author's own.
+
+\small
+\bibliographystyle{unsrtnat}
+\begin{thebibliography}{99}
+\bibitem{bragg2019} D.~Bragg, O.~Koller, M.~Bellard, L.~Berke, P.~Boudreault, A.~Braffort, N.~Caselli, M.~Huenerfauth, H.~Kacorri, T.~Verhoef, C.~Vogler and M.~R.~Morris. Sign language recognition, generation, and translation: an interdisciplinary perspective. In \emph{Proc.\ ACM SIGACCESS Conference on Computers and Accessibility (ASSETS)}, 2019.
+\bibitem{koller2020} O.~Koller. Quantitative survey of the state of the art in sign language recognition. \emph{arXiv:2008.09918}, 2020.
+\bibitem{li2020wlasl} D.~Li, C.~Rodriguez, X.~Yu and H.~Li. Word-level deep sign language recognition from video: a new large-scale dataset and methods comparison. In \emph{Proc.\ IEEE Winter Conference on Applications of Computer Vision (WACV)}, 2020.
+\bibitem{joze2019msasl} H.~R.~Vaezi Joze and O.~Koller. MS-ASL: a large-scale data set and benchmark for understanding American Sign Language. In \emph{Proc.\ British Machine Vision Conference (BMVC)}, 2019.
+\bibitem{sincan2020autsl} O.~M.~Sincan and H.~Y.~Keles. AUTSL: a large scale multi-modal Turkish Sign Language dataset and baseline methods. \emph{IEEE Access}, 8, 2020.
+\bibitem{lugaresi2019} C.~Lugaresi et al. MediaPipe: a framework for building perception pipelines. \emph{arXiv:1906.08172}, 2019.
+\bibitem{zhang2020hands} F.~Zhang et al. MediaPipe Hands: on-device real-time hand tracking. \emph{arXiv:2006.10214}, 2020.
+\bibitem{bazarevsky2020} V.~Bazarevsky et al. BlazePose: on-device real-time body pose tracking. \emph{arXiv:2006.10204}, 2020.
+\bibitem{cho2014} K.~Cho et al. Learning phrase representations using RNN encoder--decoder for statistical machine translation. In \emph{Proc.\ EMNLP}, 2014.
+\bibitem{kingma2015} D.~P.~Kingma and J.~Ba. Adam: a method for stochastic optimization. In \emph{Proc.\ ICLR}, 2015.
+\bibitem{paszke2019} A.~Paszke et al. PyTorch: an imperative style, high-performance deep learning library. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
+\bibitem{kaufman2012} S.~Kaufman, S.~Rosset, C.~Perlich and O.~Stitelman. Leakage in data mining: formulation, detection, and avoidance. \emph{ACM Transactions on Knowledge Discovery from Data}, 6(4), 2012.
+\bibitem{guo2017} C.~Guo, G.~Pleiss, Y.~Sun and K.~Q.~Weinberger. On calibration of modern neural networks. In \emph{Proc.\ ICML}, 2017.
+\bibitem{gebru2021} T.~Gebru, J.~Morgenstern, B.~Vecchione, J.~W.~Vaughan, H.~Wallach, H.~Daum\'e~III and K.~Crawford. Datasheets for datasets. \emph{Communications of the ACM}, 64(12), 2021.
+\bibitem{mitchell2019} M.~Mitchell, S.~Wu, A.~Zaldivar, P.~Barnes, L.~Vasserman, B.~Hutchinson, E.~Spitzer, I.~D.~Raji and T.~Gebru. Model cards for model reporting. In \emph{Proc.\ ACM Conference on Fairness, Accountability, and Transparency (FAT*)}, 2019.
+\end{thebibliography}
+\end{document}

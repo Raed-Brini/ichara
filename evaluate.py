@@ -1,3 +1,5 @@
+# Ichara - Tunisian Sign Language recognition. Copyright (C) 2026 Raed Brini.
+# Licensed under the GNU AGPL-3.0: see LICENSE. Keep this notice in any copy or modified version.
 import os
 import sys
 import numpy as np

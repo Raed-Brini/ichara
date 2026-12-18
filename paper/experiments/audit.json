@@ -1,0 +1,101 @@
+{
+ "n": 119,
+ "classes": {
+  "al hamdux": 51,
+  "asslemax": 29,
+  "cvx": 39
+ },
+ "sessions": {
+  "al hamdux_session_raed_1785355746.txt": {
+   "n": 11,
+   "label": "al hamdux",
+   "signer": "raed"
+  },
+  "al hamdux_session_raed_1785355838.txt": {
+   "n": 12,
+   "label": "al hamdux",
+   "signer": "raed"
+  },
+  "al hamdux_session_self_1785354771.txt": {
+   "n": 28,
+   "label": "al hamdux",
+   "signer": "self"
+  },
+  "asslemax_session_raed_1785353910.txt": {
+   "n": 18,
+   "label": "asslemax",
+   "signer": "raed"
+  },
+  "asslemax_session_raed_1785355234.txt": {
+   "n": 5,
+   "label": "asslemax",
+   "signer": "raed"
+  },
+  "asslemax_session_raed_1785355292.txt": {
+   "n": 6,
+   "label": "asslemax",
+   "signer": "raed"
+  },
+  "cvx_session_raed_1785354529.txt": {
+   "n": 26,
+   "label": "cvx",
+   "signer": "raed"
+  },
+  "cvx_session_raed_1785355622.txt": {
+   "n": 6,
+   "label": "cvx",
+   "signer": "raed"
+  },
+  "cvx_session_raed_1785355682.txt": {
+   "n": 7,
+   "label": "cvx",
+   "signer": "raed"
+  }
+ },
+ "signers": {
+  "raed": 91,
+  "self": 28
+ },
+ "tracking": {
+  "left_hand": 0.6190476190476191,
+  "right_hand": 0.05742296918767507,
+  "pose": 1.0
+ },
+ "tracking_per_class": {
+  "al hamdux": {
+   "left": 0.5575163398692811,
+   "right": 0.00784313725490196,
+   "pose": 1.0
+  },
+  "asslemax": {
+   "left": 0.6264367816091954,
+   "right": 0.016091954022988506,
+   "pose": 1.0
+  },
+  "cvx": {
+   "left": 0.694017094017094,
+   "right": 0.152991452991453,
+   "pose": 1.0
+  }
+ },
+ "frames_no_hand": 0.36610644257703084,
+ "seq_with_any_handless_frame": 0.9831932773109243,
+ "shoulder_dist": {
+  "mean": 0.9999999919960609,
+  "min": 0.9999986429210792,
+  "max": 1.0000013516490867
+ },
+ "frames_scale_off_10pct": 0.0,
+ "seq_scale_off_10pct": 0.0,
+ "frames_both_hands": 0.04257703081232493,
+ "frames_duplicate_hands": 0.028011204481792718,
+ "seq_with_duplicate": 0.11764705882352941,
+ "left_label_near_left_shoulder": 0.9027149321266968,
+ "right_label_near_right_shoulder": 0.8975609756097561,
+ "hand_motion_per_class": {
+  "al hamdux": 0.08002073706297334,
+  "asslemax": 0.07673476857325304,
+  "cvx": 0.0832826667887668
+ },
+ "duplicate_sequences": 0
+}
