@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ichara: Tunisian Sign Language</title>
+<meta name="claude:search" content="Website for Ichara, an open project teaching computers Tunisian Sign Language (LST) from webcam hand and body landmarks. It explains the idea, how the AI works, how the sign database is built, who benefits, the roadmap, and has a contributor sign-up form. Dusk-coast landing page in warm sand and orange with an animated skeleton-and-particle signer waving hello, in English, French and Arabic.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="description" content="Ichara teaches an ordinary webcam to read Tunisian Sign Language and speak it aloud, starting with the first open, community-made database of Tunisian signs.">
+<meta name="theme-color" content="#0f0c0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ichara: Tunisian Sign Language">
+<meta property="og:description" content="Every sign deserves to be heard. Help build the first open database of Tunisian Sign Language.">
+<meta property="og:image" content="thumb.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400&family=Noto+Kufi+Arabic:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ---- design tokens: one warm hue (28°) for every neutral, one orange for highlights ---- */
+:root{color-scheme:dark;
+--bg:#0f0c0a;--bg2:#15110e;--ink:#eeddcd;--mut:#b8a796;--dim:#8d7b6a;
+--line:hsl(28 50% 85% / .14);--glass:hsl(28 50% 85% / .05);
+--acc:#ff7a33;--acc-2:#ffa66b;--acc-glow:hsl(20 100% 58% / .38);
+--shadow:inset 0 1px 0 hsl(28 70% 92% / .07),0 28px 60px -28px hsl(18 85% 24% / .7),0 2px 10px -4px hsl(18 70% 12% / .6);
+--sans:"Geist",system-ui,"Segoe UI",sans-serif;--serif:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",Consolas,monospace;
+--s1:8px;--s2:12px;--s3:16px;--s4:24px;--s5:32px;--s6:48px;--s7:clamp(72px,10vw,136px);
+--r1:12px;--r2:18px;--r3:28px;
+--t-s:15px;--t-m:17px;--t-l:clamp(18px,1.6vw,20px);
+--gut:max(5vw,16px)}
+:root[dir=rtl]{--sans:"Noto Kufi Arabic","Geist",system-ui,sans-serif;--serif:"Amiri","Noto Kufi Arabic",serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-m)/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+section[id]{scroll-margin-top:104px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(42px,5.6vw,80px);line-height:1.02}
+h2{font-size:clamp(34px,4.6vw,60px);line-height:1.04}
+h3{font-size:20px;line-height:1.3}
+[dir=rtl] h1,[dir=rtl] h2{line-height:1.35;letter-spacing:0}
+em{font:italic 400 1.04em/1 var(--serif);color:var(--acc);text-shadow:0 0 28px var(--acc-glow)}
+[dir=rtl] em{font-style:normal;font-weight:700}
+p{margin:0;max-width:62ch;color:var(--mut)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+code,pre{font-family:var(--mono);font-variant-numeric:slashed-zero;font-feature-settings:"zero" 1}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:var(--s7) var(--gut)}
+.head{display:grid;gap:var(--s4);margin-bottom:var(--s6);justify-items:start}
+.head p{font-size:var(--t-l)}
+.pill{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:7px 16px;font:500 14px var(--sans);color:var(--ink)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;white-space:nowrap;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;box-shadow:0 12px 30px -12px hsl(20 90% 45% / .55)}
+.btn.ghost{background:hsl(28 30% 8% / .5);color:var(--ink);border-color:var(--line);box-shadow:none}
+.btn:hover{background:#fff1e3}.btn.ghost:hover{background:var(--glass)}
+.cta{display:flex;flex-wrap:nowrap;gap:var(--s2)}
+@media(max-width:420px){.btn{padding:0 18px;font-size:15px;min-height:48px}.cta{gap:8px}}
+.card{border:1px solid var(--line);border-radius:var(--r3);padding:clamp(24px,3vw,36px);background:linear-gradient(165deg,hsl(28 50% 85% / .075) 0%,hsl(28 50% 85% / .055) 20%,hsl(28 50% 85% / .035) 45%,hsl(28 50% 85% / .02) 70%,hsl(28 50% 85% / .015) 100%);box-shadow:var(--shadow)}
+
+/* ---- nav ---- */
+.nav{position:fixed;z-index:10;top:12px;left:max(12px,2vw);right:max(12px,2vw);display:flex;align-items:center;gap:var(--s3);padding:10px 12px;padding-inline-start:20px;border-radius:20px;background:hsl(24 22% 7% / .66);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 18px 40px -24px hsl(18 80% 10% / .9)}
+.nav::after{content:"";position:absolute;inset-inline:22px;bottom:-1px;height:2px;border-radius:2px;background:var(--acc);transform:scaleX(0);transform-origin:left}
+[dir=rtl] .nav::after{transform-origin:right}
+@supports (animation-timeline:scroll()){.nav::after{animation:route linear both;animation-timeline:scroll(root)}}
+@keyframes route{to{transform:scaleX(1)}}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:italic 500 28px/1 var(--serif);flex:none}
+[dir=rtl] .logo{font:700 26px/1 "Amiri",serif}
+.logo svg{width:22px;height:22px}
+.links{display:flex;gap:2px;margin-inline-start:auto}
+.links a{text-decoration:none;font:500 15px var(--sans);color:var(--mut);padding:9px 12px;border-radius:10px}
+.links a:hover{color:var(--ink);background:var(--glass)}
+.lang{display:flex;border-inline-start:1px solid var(--line);padding-inline-start:10px;gap:2px}
+.lang button{background:none;border:0;color:var(--mut);font:600 15px var(--sans);min-width:40px;min-height:40px;border-radius:10px;cursor:pointer}
+.lang button[aria-pressed=true]{color:var(--ink);background:var(--glass)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+@media(max-width:960px){.links{display:none}.lang{margin-inline-start:auto}}
+@media(max-width:520px){.nav .btn{display:none}.logo{font-size:24px}}
+
+/* ---- hero: split hook over a dusk coastline ---- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;isolation:isolate}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+[dir=rtl] .scene{transform:scaleX(-1)}
+.hero .in{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:center;padding:112px var(--gut) var(--s5);max-width:1340px;width:100%;margin:0 auto}
+.hero .txt{display:grid;gap:var(--s4);justify-items:start}
+.hero p{font-size:var(--t-l);color:#d4c3b2}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.hero .txt{animation:up 1s cubic-bezier(.2,.7,.2,1) both}
+.panel{position:relative;height:clamp(440px,68svh,660px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--s3)}
+.panel>i{position:absolute;width:28px;height:28px;border:2px solid hsl(28 60% 88% / .55)}
+.panel>i:nth-of-type(1){top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.panel>i:nth-of-type(2){top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.panel>i:nth-of-type(3){bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.panel>i:nth-of-type(4){bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:6px 10px;font:500 14px var(--sans);color:#d4c3b2}
+.live{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.ticks{width:min(180px,40%);height:10px;border-radius:3px;background:repeating-linear-gradient(90deg,hsl(28 50% 85% / .2) 0 4px,transparent 4px 6px);direction:ltr}
+.ticks b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 6px)}
+#fig{width:100%;height:100%;display:block}
+.pf{display:grid;justify-items:start;gap:6px;padding:6px 10px;font:500 15px var(--sans);color:#d4c3b2}
+.word{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.mean{font:italic 400 19px/1 var(--serif);color:var(--mut)}
+[dir=rtl] .mean{font:400 18px/1.4 "Amiri",serif}
+.word b{font:600 16px var(--sans);color:var(--bg);background:var(--ink);border-radius:999px;padding:6px 14px;transition:opacity .25s,box-shadow .25s;opacity:.35}
+.word b.on{opacity:1;box-shadow:0 0 0 4px hsl(20 100% 58% / .25),0 10px 30px -8px var(--acc-glow)}
+.pf small{font-size:14px;color:var(--dim)}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr);padding-top:104px}.panel{height:clamp(400px,58svh,540px)}}
+.marq{border-top:1px solid var(--line);overflow:hidden;padding:16px 0;direction:ltr;background:hsl(24 22% 5% / .55)}
+.marq div{display:flex;gap:44px;width:max-content;animation:mq 40s linear infinite}
+.marq span{white-space:nowrap;font:500 15px var(--sans);color:var(--mut);display:flex;align-items:center;gap:44px}
+.marq span::after{content:"✦";color:var(--acc);font-size:12px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---- idea ---- */
+.idea{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,96px);align-items:start}
+.idea .big{font-size:clamp(19px,1.8vw,22px);color:var(--ink);line-height:1.5}
+.qwrap{display:flex;justify-content:center;margin-top:clamp(64px,8vw,112px)}
+.quote{margin:0;padding:0;text-align:center;font:italic 400 clamp(26px,2.8vw,36px)/1.22 var(--serif);color:var(--ink);hanging-punctuation:first allow-end;max-width:28ch;font-size:clamp(30px,3.6vw,46px)}
+[dir=rtl] .quote{font:700 clamp(26px,3vw,38px)/1.6 "Amiri",serif}
+.quote::after{content:"";display:block;width:48px;height:2px;background:var(--acc);margin:var(--s4) auto 0;box-shadow:0 0 12px var(--acc-glow)}
+@media(max-width:900px){.idea{grid-template-columns:minmax(0,1fr)}}
+.card .cap{font-size:15px;color:var(--mut);margin:6px 0 var(--s3)}
+.spec{display:grid;margin:0}
+.spec div{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:14px 0;border-top:1px solid var(--line);font-size:16px}
+.spec dt{color:var(--mut)}.spec dd{margin:0;text-align:end;font-weight:600}
+.spec .n{font:italic 400 38px/1 var(--serif);color:var(--acc)}
+
+/* ---- orange route: steps ---- */
+.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s4);position:relative}
+.route::before{content:"";position:absolute;top:27px;inset-inline:28px;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc-2) 50%,var(--acc));box-shadow:0 0 14px var(--acc-glow)}
+.route li{display:grid;gap:10px;align-content:start;position:relative}
+.node{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--acc);color:var(--acc);box-shadow:0 0 0 6px var(--bg),0 10px 30px -10px var(--acc-glow);margin-bottom:6px}
+.node svg{width:26px;height:26px}
+.route p{font-size:var(--t-s)}
+@media(max-width:900px){.route{grid-template-columns:minmax(0,1fr);gap:var(--s5)}.route::before{top:28px;bottom:28px;inset-inline:27px auto;width:2px;height:auto;background:linear-gradient(180deg,var(--acc),var(--acc-2) 50%,var(--acc))}.route li{grid-template-columns:56px minmax(0,1fr);column-gap:var(--s3)}.node{grid-row:span 2;margin:0}}
+.vec{margin-top:var(--s6)}
+.vec p{margin-top:var(--s1)}
+.bar{display:flex;height:64px;border-radius:16px;overflow:hidden;margin:var(--s4) 0 14px;direction:ltr}
+.bar div{display:flex;align-items:center;justify-content:center;font:600 15px var(--sans);color:var(--bg);white-space:nowrap;overflow:hidden}
+.keys{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:15px;color:var(--mut)}
+.keys>span{display:flex;align-items:center;gap:8px}
+.keys i{width:12px;height:12px;border-radius:3px;flex:none}
+.keys b{color:var(--ink);font-weight:600}
+
+/* ---- database ---- */
+.db{background:var(--bg2);border-block:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.card h3{font-size:22px}
+.sub{font:500 15px var(--sans);color:var(--mut);margin:var(--s5) 0 0}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 2.6em;gap:14px;align-items:center;margin:14px 0}
+.row .t{height:10px;border-radius:6px;background:hsl(28 50% 85% / .1)}
+.row .f{height:100%;border-radius:6px;background:linear-gradient(90deg,#c9531c,var(--acc) 60%,var(--acc-2));box-shadow:0 0 14px var(--acc-glow)}
+[dir=rtl] .row .f{background:linear-gradient(-90deg,#c9531c,var(--acc) 60%,var(--acc-2))}
+.row b{font:italic 400 28px/1 var(--serif);color:var(--ink);text-align:end}
+pre{direction:ltr;text-align:left;background:#0b0907;border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px;line-height:1.7;color:#d4c3b2;margin:var(--s4) 0 0;overflow-x:auto}
+.rules{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid}
+.rules li{padding:16px 0;border-top:1px solid var(--line)}
+.rules li:first-child{border:0;padding-top:0}
+.rules b{display:block;color:var(--ink);margin-bottom:3px;font-weight:600}
+.rules span{color:var(--mut);font-size:var(--t-s)}
+.future{margin-top:var(--s4)}
+.future>p{margin-top:var(--s2)}
+.schema{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin-top:var(--s4)}
+.schema div{border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4) 20px;background:var(--glass)}
+.schema h3{font:italic 400 30px/1 var(--serif);color:var(--acc);margin-bottom:var(--s2)}
+[dir=rtl] .schema h3{font:700 24px/1.3 "Amiri",serif}
+.schema ul{list-style:none;margin:0;padding:0;font-size:15px;color:var(--mut)}
+.schema li{padding:7px 0;border-top:1px solid var(--line)}
+@media(max-width:980px){.schema{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.schema{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- results ---- */
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center}
+.score{font:italic 400 clamp(120px,17vw,236px)/.85 "Newsreader",Georgia,serif;color:var(--acc);direction:ltr;text-align:start;text-shadow:0 0 60px var(--acc-glow)}
+.score small{display:block;font:500 17px/1.4 var(--sans);color:var(--mut);margin-top:var(--s4);text-shadow:none}
+.res .two{margin-top:var(--s4);width:100%}
+.res .two div{border-top:1px solid var(--line);padding-top:14px}
+.res .two b{display:block;color:var(--ink)}
+.res .two span{color:var(--mut);font-size:var(--t-s)}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- community ---- */
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s5);border-top:1px solid var(--line)}
+.who article{padding:var(--s4) 0 var(--s5);border-bottom:1px solid var(--line)}
+.who h3{margin-bottom:var(--s1)}
+.who p{font-size:var(--t-s)}
+@media(max-width:900px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.who{grid-template-columns:minmax(0,1fr)}}
+.princ{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin-top:var(--s6)}
+.princ div{border-radius:var(--r2);padding:var(--s4) 22px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow)}
+.princ b{display:block;font:italic 400 25px/1.1 var(--serif);color:var(--acc);margin-bottom:var(--s1)}
+[dir=rtl] .princ b{font:700 21px/1.3 "Amiri",serif}
+.princ span{font-size:var(--t-s);color:var(--mut)}
+@media(max-width:900px){.princ{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.princ{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- orange route: roadmap ---- */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);position:relative;padding-top:34px}
+.tl::before{content:"";position:absolute;top:8px;inset-inline:0;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 10px,transparent 10px 18px);opacity:.7}
+.tl::after{content:"";position:absolute;top:8px;inset-inline-start:0;width:25%;height:2px;background:var(--acc);box-shadow:0 0 14px var(--acc-glow)}
+.tl div{position:relative}
+.tl div::before{content:"";position:absolute;top:-34px;inset-inline-start:0;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.tl .now::before{background:var(--acc);box-shadow:0 0 0 5px hsl(20 100% 58% / .2),0 0 18px var(--acc)}
+.tl .k{font:italic 400 clamp(42px,4.4vw,60px)/1 var(--serif);color:var(--dim);display:block;margin-bottom:var(--s3)}
+.tl .now .k{color:var(--acc);text-shadow:0 0 30px var(--acc-glow)}
+[dir=rtl] .tl .k{font:700 clamp(34px,3.6vw,48px)/1.2 "Amiri",serif}
+.tl h3{margin-bottom:6px}
+.tl p{font-size:var(--t-s)}
+@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr);padding:0;padding-inline-start:40px;gap:var(--s5)}.tl::before{top:0;bottom:0;inset-inline:8px auto;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--acc) 0 10px,transparent 10px 18px)}.tl::after{top:0;inset-inline-start:8px;width:2px;height:25%}.tl div::before{top:4px;inset-inline-start:-40px}}
+
+/* ---- join ---- */
+.join .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding:clamp(28px,5vw,64px);background:radial-gradient(90% 120% at 0% 0%,hsl(20 100% 58% / .2) 0%,hsl(20 100% 58% / .12) 25%,hsl(20 100% 58% / .05) 50%,transparent 75%),linear-gradient(165deg,hsl(28 50% 85% / .07),hsl(28 50% 85% / .015))}
+[dir=rtl] .join .card{background:radial-gradient(90% 120% at 100% 0%,hsl(20 100% 58% / .2) 0%,hsl(20 100% 58% / .12) 25%,hsl(20 100% 58% / .05) 50%,transparent 75%),linear-gradient(165deg,hsl(28 50% 85% / .07),hsl(28 50% 85% / .015))}
+.join .card>div{display:grid;gap:var(--s4);align-content:start;justify-items:start}
+.join p{font-size:var(--t-l)}
+@media(max-width:900px){.join .card{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
+label{display:grid;gap:6px;font:500 14px var(--sans);color:var(--mut)}
+.full{grid-column:1/-1}
+input,select,textarea{font:16px var(--sans);color:var(--ink);background:hsl(24 22% 5% / .6);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;width:100%}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat}
+[dir=rtl] select{background-position:20px 22px,15px 22px}
+select option{background:#1b1612;color:var(--ink)}
+textarea{min-height:100px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ok{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.ok input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+.note{font-size:14px;color:var(--mut)}
+#msg{font:500 16px var(--sans);color:var(--acc);min-height:1.4em}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}}
+
+footer{border-top:1px solid var(--line);padding:40px var(--gut) 48px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:center;justify-content:space-between;font-size:15px;color:var(--mut)}
+footer .logo{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marq div,.hero .txt,.live::before{animation:none}.nav::after{display:none}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Ichara"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 18L5 8M11 18L8.6 4.4M11 18l1.8-14M11 18l5.6-11.2" stroke="#eeddcd" stroke-width="1" opacity=".6"/><g fill="#ff7a33"><circle cx="11" cy="18" r="2.2"/><circle cx="5" cy="8" r="1.6"/><circle cx="8.6" cy="4.4" r="1.6"/><circle cx="12.8" cy="4" r="1.6"/><circle cx="16.6" cy="6.8" r="1.6"/></g></svg><span data-t="logo">Ichara</span></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#idea" data-t="n1">The idea</a><a href="#how" data-t="n2">How it works</a><a href="#database" data-t="n3">The database</a><a href="#community" data-t="n4">Community</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="l-en" data-l="en" aria-pressed="true">EN</button><button type="button" id="l-fr" data-l="fr" aria-pressed="false">FR</button><button type="button" id="l-ar" data-l="ar" aria-pressed="false" lang="ar">ع</button>
+  </div>
+  <a class="btn" href="#join" data-t="ncta">Join now</a>
+</header>
+
+<section class="hero" id="top">
+  <svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0f0c0a"/><stop offset=".3" stop-color="#140e0b"/><stop offset=".5" stop-color="#1f130d"/><stop offset=".62" stop-color="#26150d"/><stop offset=".69" stop-color="#3a1b0f"/><stop offset=".725" stop-color="#5e2912"/><stop offset=".735" stop-color="#2a170f"/><stop offset="1" stop-color="#0f0c0a"/>
+      </linearGradient>
+      <radialGradient id="sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1010 660) scale(560 230)">
+        <stop offset="0" stop-color="#ff8a3d" stop-opacity=".38"/><stop offset=".2" stop-color="#ff7a33" stop-opacity=".22"/><stop offset=".45" stop-color="#e2611f" stop-opacity=".09"/><stop offset=".7" stop-color="#a8461a" stop-opacity=".03"/><stop offset="1" stop-color="#5b2711" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="streak" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ff8a3d" stop-opacity="0"/><stop offset=".5" stop-color="#ffb07a" stop-opacity=".7"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0f0c0a" stop-opacity="0"/><stop offset=".3" stop-color="#0f0c0a" stop-opacity=".18"/><stop offset=".55" stop-color="#0f0c0a" stop-opacity=".5"/><stop offset=".8" stop-color="#0f0c0a" stop-opacity=".85"/><stop offset="1" stop-color="#0f0c0a"/>
+      </linearGradient>
+      <linearGradient id="cliffShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050302" stop-opacity="0"/><stop offset=".25" stop-color="#050302" stop-opacity=".35"/><stop offset=".6" stop-color="#050302" stop-opacity=".7"/><stop offset="1" stop-color="#050302" stop-opacity=".9"/>
+      </linearGradient>
+      <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#090605" stop-opacity=".85"/><stop offset=".35" stop-color="#090605" stop-opacity=".55"/><stop offset=".7" stop-color="#090605" stop-opacity=".2"/><stop offset="1" stop-color="#090605" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="castShade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#030201" stop-opacity=".85"/><stop offset=".6" stop-color="#030201" stop-opacity=".45"/><stop offset="1" stop-color="#030201" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1440" height="900" fill="url(#sky)"/>
+    <rect width="1440" height="900" fill="url(#sun)"/>
+    <g fill="#eeddcd" opacity=".5"><circle cx="210" cy="90" r="1.2"/><circle cx="420" cy="160" r=".9"/><circle cx="640" cy="70" r="1"/><circle cx="880" cy="130" r="1.3"/><circle cx="1120" cy="60" r=".9"/><circle cx="1300" cy="180" r="1.1"/><circle cx="90" cy="240" r=".9"/><circle cx="760" cy="230" r=".8"/></g>
+    <path d="M0 662 C140 632 300 618 470 640 C540 650 600 658 640 662 Z" fill="#2a170f"/>
+    <path d="M0 662 C120 646 260 640 380 652 C430 657 470 660 500 662 Z" fill="#1c100b"/>
+    <rect x="620" y="668" width="760" height="3" fill="url(#streak)" opacity=".45"/>
+    <rect x="740" y="684" width="520" height="2" fill="url(#streak)" opacity=".28"/>
+    <rect x="820" y="700" width="360" height="2" fill="url(#streak)" opacity=".3"/>
+    <g fill="#120b08">
+      <path d="M1080 662 C1130 640 1180 612 1230 600 L1440 588 L1440 900 L1060 900 C1080 800 1060 720 1020 662 Z"/>
+      <rect x="1206" y="578" width="44" height="26"/><rect x="1256" y="566" width="34" height="38"/><path d="M1256 566 a17 17 0 0 1 34 0z"/>
+      <rect x="1298" y="574" width="58" height="30"/><rect x="1364" y="548" width="11" height="56"/><path d="M1364 548 a5.5 7 0 0 1 11 0z"/><rect x="1382" y="570" width="58" height="34"/>
+    </g>
+    <!-- shadows: water reflections of the land, cliff face in shade, buildings casting long shadows away from the sunset -->
+    <path d="M0 662 C140 692 300 704 470 686 C540 678 600 668 640 662 Z" fill="url(#refl)" opacity=".7"/>
+    <path d="M1020 662 C1060 700 1110 730 1160 744 L1440 760 L1440 662 Z" fill="url(#refl)"/>
+    <path d="M1080 662 C1130 640 1180 612 1230 600 L1440 588 L1440 900 L1060 900 C1080 800 1060 720 1020 662 Z" fill="url(#cliffShade)"/>
+    <g fill="url(#castShade)">
+      <path d="M1250 604 L1206 604 L1238 622 L1330 622 Z"/>
+      <path d="M1290 604 L1256 604 L1290 626 L1372 626 Z"/>
+      <path d="M1356 604 L1298 604 L1334 624 L1440 624 L1440 610 Z"/>
+      <path d="M1375 604 L1364 604 L1400 630 L1440 630 L1440 618 Z"/>
+    </g>
+    <g fill="#060403" opacity=".75">
+      <rect x="1236" y="578" width="14" height="26"/><rect x="1278" y="566" width="12" height="38"/><rect x="1340" y="574" width="16" height="30"/><rect x="1370" y="548" width="5" height="56"/><rect x="1424" y="570" width="16" height="34"/>
+    </g>
+    <g stroke="#ff8a3d" stroke-width="1.2" stroke-opacity=".55">
+      <path d="M1206 604V578h44M1256 604V566M1298 604V574h58M1364 604V548M1382 604V570h58"/>
+    </g>
+    <g fill="#ff9a55"><rect x="1218" y="588" width="4" height="5" opacity=".9"/><rect x="1312" y="584" width="4" height="5" opacity=".7"/><rect x="1270" y="580" width="4" height="6" opacity=".8"/><rect x="1400" y="582" width="4" height="5" opacity=".6"/></g>
+    <path d="M1060 662 C1130 644 1180 616 1230 604" stroke="#ff8a3d" stroke-opacity=".35" stroke-width="1.5" fill="none"/>
+    <rect y="700" width="1440" height="200" fill="url(#fade)"/>
+  </svg>
+
+  <div class="in">
+    <div class="txt">
+      <span class="pill" data-t="h_pill">Prototype · Tunisia 2026</span>
+      <h1 data-t="h_t">Every sign <em>deserves to be heard.</em></h1>
+      <div class="cta"><a class="btn" href="#join" data-t="h_b1">Become a contributor</a><a class="btn ghost" href="#how" data-t="h_b2">How it works</a></div>
+    </div>
+    <div class="panel" aria-label="Illustration: a signer drawn as tracking points waves the greeting Asslema, and the system recognises it">
+      <i></i><i></i><i></i><i></i>
+      <div class="ph"><span class="live" data-t="pn_live">Live · reading 30 frames</span><span class="ticks" aria-hidden="true"><b id="tk"></b></span></div>
+      <canvas id="fig" aria-hidden="true"></canvas>
+      <div class="pf"><span class="word"><span data-t="pn_rec">Recognised</span><b id="wd">Asslema</b><span class="mean" data-t="pn_mean">means “hello”</span></span><small data-t="pn_note">Only these points are kept, never the video.</small></div>
+    </div>
+  </div>
+  <div class="marq" aria-hidden="true"><div>
+    <span data-t="m1">Tunisian Sign Language</span><span data-t="m2">No video stored</span><span data-t="m3">Any webcam</span><span data-t="m4">Open data</span><span data-t="m5">Made with the Deaf community</span><span data-t="m6">333 numbers per frame</span>
+    <span data-t="m1">Tunisian Sign Language</span><span data-t="m2">No video stored</span><span data-t="m3">Any webcam</span><span data-t="m4">Open data</span><span data-t="m5">Made with the Deaf community</span><span data-t="m6">333 numbers per frame</span>
+  </div></div>
+</section>
+
+<section class="band" id="idea">
+  <div class="wrap idea">
+    <div class="head" style="margin:0">
+      <span class="pill" data-t="i_ey">The idea</span>
+      <h2 data-t="i_t">A language with its own grammar, <em>still invisible to machines.</em></h2>
+      <p class="big" data-t="h_p">Ichara teaches an ordinary webcam to read Tunisian Sign Language and speak it aloud. To get there, we are building the first open database of Tunisian signs, together with the people who use them.</p>
+      <p data-t="i_p2">Today's sign-language AI is trained almost only on a few large languages. LST needs thousands of short recordings of real people signing real words. Ichara starts there.</p>
+    </div>
+    <div class="card">
+      <h3 data-t="s_t">The prototype, today</h3>
+      <div class="cap" data-t="s_cap">Recorded and tested with a laptop webcam, December 2026.</div>
+      <dl class="spec">
+        <div><dt data-t="s_r1">Signs</dt><dd data-t="s_v1">3 · Asslema, Ça va, El hamdoulillah</dd></div>
+        <div><dt data-t="s_r2">Recorded examples</dt><dd class="n">119</dd></div>
+        <div><dt data-t="s_r3">Recording sessions</dt><dd class="n">9</dd></div>
+        <div><dt data-t="s_r4">Numbers per frame</dt><dd class="n">333</dd></div>
+        <div><dt data-t="s_r5">Video stored</dt><dd data-t="s_v5">None</dd></div>
+        <div><dt data-t="s_r6">Hardware</dt><dd data-t="s_v6">Any webcam</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="qwrap"><blockquote class="quote" data-t="q_t">“What LST is missing is not a clever algorithm. It is examples.”</blockquote></div>
+</section>
+
+<section class="band" id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill" data-t="w_ey">How it works</span>
+      <h2 data-t="w_t">From a gesture <em>to a voice.</em></h2>
+      <p data-t="w_p">Everything runs live on a laptop, about one second from movement to word.</p>
+    </div>
+    <ol class="route">
+      <li><span class="node"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="4" y="11" width="28" height="22" rx="5"/><path d="M32 18l8-5v18l-8-5z"/></svg></span><h3 data-t="w1t">See</h3><p data-t="w1p">The webcam films the signer, mirrored like a selfie.</p></li>
+      <li><span class="node"><svg viewBox="0 0 44 44" fill="currentColor"><path d="M22 37L11 15M22 37L17 8M22 37l3-30M22 37l10-24" stroke="currentColor" stroke-width="1.6" opacity=".6"/><circle cx="22" cy="37" r="3"/><circle cx="11" cy="15" r="2.6"/><circle cx="17" cy="8" r="2.6"/><circle cx="25" cy="7" r="2.6"/><circle cx="32" cy="13" r="2.6"/></svg></span><h3 data-t="w2t">Track</h3><p data-t="w2p">MediaPipe finds 21 points on each hand, 8 on the face and 5 on the shoulders and arms.</p></li>
+      <li><span class="node"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 36h32M11 36V22M18 36V10M25 36V17M32 36V26"/></svg></span><h3 data-t="w3t">Measure</h3><p data-t="w3p">Each frame becomes 333 numbers: every position, centred on the shoulders, and how fast it moves.</p></li>
+      <li><span class="node"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10" cy="22" r="4.5"/><circle cx="34" cy="11" r="4.5"/><circle cx="34" cy="33" r="4.5"/><circle cx="22" cy="22" r="3"/><path d="M14.5 22h4.5M25 20.5l5-7M25 23.5l5 7"/></svg></span><h3 data-t="w4t">Recognise</h3><p data-t="w4p">A recurrent neural network (GRU) reads 30 frames at once and picks the most likely sign.</p></li>
+      <li><span class="node"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 17h8l10-8v26l-10-8H6z"/><path d="M30 15c3 4 3 10 0 14M35 10c6 7 6 17 0 24"/></svg></span><h3 data-t="w5t">Speak</h3><p data-t="w5p">When it is confident enough, the word appears on screen and is spoken aloud.</p></li>
+    </ol>
+    <div class="vec card">
+      <h3 data-t="v_t">Inside one frame</h3>
+      <p data-t="v_p">Positions are measured from the middle of the shoulders and divided by shoulder width. Near or far, left or right of the camera, the same sign gives the same numbers.</p>
+      <div class="bar" role="img" aria-label="333 numbers: 3 tracking flags, 63 left hand, 63 right hand, 24 face, 15 shoulders and arms, 165 movement">
+        <div style="flex:3;background:#6f6051"></div>
+        <div style="flex:63;background:#ff7a33">63</div>
+        <div style="flex:63;background:#ffa66b">63</div>
+        <div style="flex:24;background:#eeddcd">24</div>
+        <div style="flex:15;background:#9c8a78"></div>
+        <div style="flex:165;background:hsl(28 50% 85% / .16);color:#eeddcd">165</div>
+      </div>
+      <div class="keys">
+        <span><i style="background:#6f6051"></i><b>3</b><span data-t="v1">Tracking flags</span></span>
+        <span><i style="background:#ff7a33"></i><b>63</b><span data-t="v2">Left hand</span></span>
+        <span><i style="background:#ffa66b"></i><b>63</b><span data-t="v3">Right hand</span></span>
+        <span><i style="background:#eeddcd"></i><b>24</b><span data-t="v4">Face</span></span>
+        <span><i style="background:#9c8a78"></i><b>15</b><span data-t="v5">Shoulders &amp; arms</span></span>
+        <span><i style="background:hsl(28 50% 85% / .3)"></i><b>165</b><span data-t="v6">Movement</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band db" id="database">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill" data-t="d_ey">The database</span>
+      <h2 data-t="d_t">A dictionary <em>written in movement.</em></h2>
+      <p data-t="d_p">A sign is not a picture, it is a gesture in time. So each entry in Ichara's database is one second of movement, stored as numbers, never as video.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3 data-t="d_r_t">One key, one example</h3>
+        <p style="margin-top:12px" data-t="d_r_p">In the recording tool, a contributor types the sign and an anonymous signer ID, then presses X. The next 30 frames are turned into landmark numbers and saved. The camera image is never written to disk.</p>
+        <h4 class="sub" data-t="d_b_t">Examples per sign</h4>
+        <div class="row"><span data-t="sg3">El hamdoulillah</span><div class="t"><div class="f" style="width:100%"></div></div><b>51</b></div>
+        <div class="row"><span data-t="sg2">Ça va</span><div class="t"><div class="f" style="width:76%"></div></div><b>39</b></div>
+        <div class="row"><span data-t="sg1">Asslema</span><div class="t"><div class="f" style="width:57%"></div></div><b>29</b></div>
+<pre><code>dataset/
+  asslemax/
+    session_&lt;signer&gt;_1785353910.txt   # 1 line = 1 example
+  cvx/
+  al hamdux/
+# 30 frames × 333 numbers = 9990 per line</code></pre>
+      </div>
+      <div class="card">
+        <h3 data-t="d_q_t">Rules that keep it trustworthy</h3>
+        <ul class="rules">
+          <li><b data-t="q1t">Points, not faces</b><span data-t="q1p">Only coordinates are kept. No one can rebuild a face or a room from the data, so it can be shared openly.</span></li>
+          <li><b data-t="q2t">Every clip has a context</b><span data-t="q2p">Each file records the sign, an anonymous signer ID and the session, so we can test on people the model has never met.</span></li>
+          <li><b data-t="q3t">Fair testing</b><span data-t="q3p">Training and testing are split by session: the model is always graded on recordings it has never seen.</span></li>
+          <li><b data-t="q4t">Natural variety</b><span data-t="q4p">During training each clip is replayed a little faster or slower, larger or smaller, slightly rotated, so the model learns the sign and not one recording.</span></li>
+          <li><b data-t="q5t">Checked by eye</b><span data-t="q5p">A replay tool redraws any saved example as a moving skeleton, so bad takes are spotted and removed.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card future">
+      <h3 data-t="d_f_t">Next: one shared, open database</h3>
+      <p data-t="d_f_p">Today the data lives in folders on one computer. Next, signers across Tunisia contribute, Deaf reviewers validate, and anyone can download the result.</p>
+      <div class="schema">
+        <div><h3 data-t="t1">Signs</h3><ul><li data-t="t1a">Meaning in Tunisian Arabic, Arabic, French and English</li><li data-t="t1b">Topic: greetings, health, family…</li><li data-t="t1c">Regional variant</li><li data-t="t1d">Reference video by a Deaf signer</li></ul></div>
+        <div><h3 data-t="t2">Signers</h3><ul><li data-t="t2a">Anonymous ID</li><li data-t="t2b">Dominant hand</li><li data-t="t2c">Region and age range, optional</li><li data-t="t2d">Signed consent</li></ul></div>
+        <div><h3 data-t="t3">Recordings</h3><ul><li data-t="t3a">Sign, signer, session</li><li data-t="t3b">30 × 333 landmark numbers</li><li data-t="t3c">Format version</li><li data-t="t3d">Camera and light notes</li></ul></div>
+        <div><h3 data-t="t4">Reviews</h3><ul><li data-t="t4a">Checked by a Deaf reviewer</li><li data-t="t4b">Right sign? Clean take?</li><li data-t="t4c">Accepted, to redo, or rejected</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap res">
+    <div class="score">19/19<small data-t="r_bc">held-back test clips recognised</small></div>
+    <div class="head" style="margin:0">
+      <span class="pill" data-t="r_ey">First results</span>
+      <h2 data-t="r_t">Promising, <em>and honest about it.</em></h2>
+      <p data-t="r_p">The prototype recognised every one of the 19 test clips it had never trained on. But they all come from one signer, and only three signs exist so far. Real accuracy will only be known once many different people have signed many different words. That is exactly why Ichara needs you.</p>
+      <div class="two">
+        <div><b data-t="r_s1">Confidence threshold: 50%</b><span data-t="r_s1p">Below it, the translator stays silent instead of guessing.</span></div>
+        <div><b data-t="r_s2">Next milestone</b><span data-t="r_s2p">Accuracy on a signer the model has never seen.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="community" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill" data-t="c_ey">Who it's for</span>
+      <h2 data-t="c_t">Built for a community, <em>with a community.</em></h2>
+    </div>
+    <div class="who">
+      <article><h3 data-t="c1t">Deaf and hard-of-hearing Tunisians</h3><p data-t="c1p">Easier everyday conversations with people who don't sign: at the pharmacy, the town hall, the doctor's.</p></article>
+      <article><h3 data-t="c2t">Families and friends</h3><p data-t="c2p">Parents of Deaf children, brothers, sisters, colleagues: learn signs with instant feedback from the camera.</p></article>
+      <article><h3 data-t="c3t">Teachers and schools</h3><p data-t="c3p">A classroom tool and a shared reference of signs, regional variants included.</p></article>
+      <article><h3 data-t="c4t">Researchers and students</h3><p data-t="c4p">A ready, anonymous dataset for a language that is almost absent from the digital world.</p></article>
+      <article><h3 data-t="c5t">Developers</h3><p data-t="c5p">The data and model can power mobile apps, kiosks, video-call captions and learning games.</p></article>
+      <article><h3 data-t="c6t">Public services</h3><p data-t="c6p">Hospitals, town halls and transport can offer basic sign recognition at the counter, alongside interpreters.</p></article>
+    </div>
+    <div class="princ">
+      <div><b data-t="p1t">With the Deaf community</b><span data-t="p1p">Deaf signers decide which signs are right and which matter most.</span></div>
+      <div><b data-t="p2t">Consent and privacy</b><span data-t="p2p">Agreement before every recording. No video, no names in the data.</span></div>
+      <div><b data-t="p3t">Open by default</b><span data-t="p3p">Data and model shared freely for education, research and the public good.</span></div>
+      <div><b data-t="p4t">A helper, not a replacement</b><span data-t="p4p">Ichara supports human interpreters. It does not replace them.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="roadmap" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill" data-t="tl_ey">Roadmap</span>
+      <h2 data-t="tl_t">What comes next, <em>step by step.</em></h2>
+    </div>
+    <div class="tl">
+      <div class="now"><span class="k" data-t="tl1">Now</span><h3 data-t="tl1t">A working prototype</h3><p data-t="tl1p">Recording tool, AI model and live voice translator, trained on 3 signs.</p></div>
+      <div><span class="k" data-t="tl2">Next</span><h3 data-t="tl2t">Everyday vocabulary</h3><p data-t="tl2p">Greetings, numbers, family, health and emergencies, chosen with Deaf signers.</p></div>
+      <div><span class="k" data-t="tl3">Then</span><h3 data-t="tl3t">Every region</h3><p data-t="tl3p">Recording days with associations and schools across Tunisia, plus online contributions.</p></div>
+      <div><span class="k" data-t="tl4">Later</span><h3 data-t="tl4t">Open data and a mobile app</h3><p data-t="tl4p">Publish the database, move from words to short sentences, and run on phones.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band join" id="join" style="padding-top:0">
+  <div class="wrap">
+    <div class="card">
+      <div>
+        <span class="pill" data-t="j_pill">Open now · First contributors</span>
+        <h2 data-t="j_t">Lend us <em>your hands.</em></h2>
+        <p data-t="j_p">Every week without recordings is another week Tunisian Sign Language stays invisible to technology. The first contributors will choose which signs come next, so join now and help shape the dictionary from day one.</p>
+      </div>
+      <form id="f" novalidate>
+        <label><span data-t="f_name">Name</span><input id="f-name" name="name" autocomplete="name" maxlength="100"></label>
+        <label><span data-t="f_email">Email</span><input id="f-email" name="email" type="email" autocomplete="email" maxlength="160"></label>
+        <label><span data-t="f_role">I am</span><select id="f-role" name="role">
+          <option value="" data-t="ro0">Choose…</option>
+          <option value="deaf-signer" data-t="ro1">A Deaf or hard-of-hearing signer</option>
+          <option value="interpreter-teacher" data-t="ro2">An interpreter or teacher</option>
+          <option value="association-school" data-t="ro3">An association or school</option>
+          <option value="developer-researcher" data-t="ro4">A developer or researcher</option>
+          <option value="curious" data-t="ro5">Just curious</option>
+        </select></label>
+        <label><span data-t="f_city">City</span><input id="f-city" name="city" autocomplete="address-level2" maxlength="80"></label>
+        <label class="full"><span data-t="f_msg">Anything to add? (optional)</span><textarea id="f-msg" name="msg" maxlength="1000"></textarea></label>
+        <label class="ok full"><input id="f-ok" type="checkbox"><span data-t="f_ok">I agree to be contacted about Ichara.</span></label>
+        <div class="send full"><button class="btn" type="submit" id="f-btn" data-t="f_btn">Join the first contributors</button><span class="note" data-t="f_note">Your details are only seen by the project team.</span></div>
+        <p id="msg" class="full" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top" data-t="logo">Ichara</a>
+    <span data-t="ft1">An open project for Tunisian Sign Language</span>
+    <span data-t="ft2">Built with MediaPipe, PyTorch and Python</span>
+    <a href="#top" data-t="ft3">Back to top</a>
+  </div>
+</footer>
+
+<script>
+{
+const D={
+fr:{logo:"Ichara",n1:"L’idée",n2:"Fonctionnement",n3:"La base de données",n4:"Communauté",ncta:"Participer",
+h_chip:"Lecture de 30 images",h_pill:"Prototype · Tunisie 2026",h_t:"Chaque signe <em>mérite d’être entendu.</em>",
+h_p:"Ichara apprend à une simple webcam à lire la Langue des Signes Tunisienne et à la dire à voix haute. Pour y arriver, nous construisons la première base de données ouverte de signes tunisiens, avec celles et ceux qui les pratiquent.",
+h_b1:"Devenir contributeur",h_b2:"Voir comment ça marche",
+m1:"Langue des Signes Tunisienne",m2:"Aucune vidéo enregistrée",m3:"N’importe quelle webcam",m4:"Données ouvertes",m5:"Conçu avec la communauté sourde",m6:"333 nombres par image",
+i_ey:"L’idée",i_t:"Une langue à part entière, <em>encore invisible aux machines.</em>",
+i_p1:"La Langue des Signes Tunisienne (LST) n’est ni de l’arabe signé, ni du français signé. Elle a son vocabulaire, sa grammaire et ses accents régionaux, transmis de main en main dans les familles, les écoles et les associations.",
+i_p2:"Les IA de langue des signes sont entraînées presque uniquement sur quelques grandes langues. Ce qui manque à la LST, ce n’est pas un algorithme brillant : ce sont des exemples. Des milliers de courts enregistrements de vraies personnes signant de vrais mots. Ichara commence là.",
+s_t:"Le prototype, aujourd’hui",s_cap:"Enregistré et testé avec la webcam d’un ordinateur portable, décembre 2026.",s_r1:"Signes",s_v1:"3 · Asslema, Ça va, El hamdoulillah",s_r2:"Exemples enregistrés",s_r3:"Sessions d’enregistrement",s_r4:"Nombres par image",s_r5:"Vidéo conservée",s_v5:"Aucune",s_r6:"Matériel",s_v6:"Une webcam ordinaire",
+w_ey:"Fonctionnement",w_t:"Du geste <em>à la voix.</em>",w_p:"Tout tourne en direct sur un ordinateur portable : environ une seconde entre le mouvement et le mot.",
+w1t:"Voir",w1p:"La webcam filme la personne qui signe, en miroir comme un selfie.",
+w2t:"Suivre",w2p:"MediaPipe repère 21 points sur chaque main, 8 sur le visage et 5 sur les épaules et les bras.",
+w3t:"Mesurer",w3p:"Chaque image devient 333 nombres : chaque position, centrée sur les épaules, et sa vitesse.",
+w4t:"Reconnaître",w4p:"Un réseau de neurones récurrent (GRU) lit 30 images d’un coup et choisit le signe le plus probable.",
+w5t:"Parler",w5p:"S’il est assez sûr de lui, le mot s’affiche et il est prononcé à voix haute.",
+v_t:"À l’intérieur d’une image",v_p:"Les positions sont mesurées depuis le milieu des épaules et divisées par leur largeur. Près ou loin, à gauche ou à droite de la caméra, un même signe donne les mêmes nombres.",
+v1:"Indicateurs de suivi",v2:"Main gauche",v3:"Main droite",v4:"Visage",v5:"Épaules et bras",v6:"Mouvement",
+d_ey:"La base de données",d_t:"Un dictionnaire <em>écrit en mouvement.</em>",d_p:"Un signe n’est pas une image, c’est un geste dans le temps. Chaque entrée de la base d’Ichara est donc une seconde de mouvement, stockée en nombres, jamais en vidéo.",
+d_r_t:"Une touche, un exemple",d_r_p:"Dans l’outil d’enregistrement, on tape le nom du signe et un identifiant anonyme, puis on appuie sur X. Les 30 images suivantes sont converties en points et sauvegardées. L’image de la caméra n’est jamais écrite sur le disque.",
+d_b_t:"Exemples par signe",sg1:"Asslema",sg2:"Ça va",sg3:"El hamdoulillah",
+d_q_t:"Des règles pour une donnée fiable",
+q1t:"Des points, pas des visages",q1p:"Seules les coordonnées sont gardées. Impossible de reconstruire un visage ou une pièce : la donnée peut être partagée librement.",
+q2t:"Chaque clip a son contexte",q2p:"Chaque fichier indique le signe, un identifiant anonyme et la session, pour tester sur des personnes que le modèle n’a jamais vues.",
+q3t:"Une évaluation honnête",q3p:"Entraînement et test sont séparés par session : le modèle est toujours noté sur des enregistrements inédits.",
+q4t:"Une variété naturelle",q4p:"À l’entraînement, chaque clip est rejoué un peu plus vite ou plus lentement, plus grand ou plus petit, légèrement tourné : le modèle apprend le signe, pas un enregistrement.",
+q5t:"Vérifié à l’œil",q5p:"Un outil de relecture redessine chaque exemple en squelette animé, pour repérer et retirer les mauvaises prises.",
+d_f_t:"Prochaine étape : une base partagée et ouverte",d_f_p:"Aujourd’hui, les données vivent dans des dossiers sur un seul ordinateur. Demain, des signeurs de toute la Tunisie contribuent, des relecteurs sourds valident, et chacun peut télécharger le résultat.",
+t1:"Signes",t1a:"Sens en derja, arabe, français et anglais",t1b:"Thème : salutations, santé, famille…",t1c:"Variante régionale",t1d:"Vidéo de référence par un signeur sourd",
+t2:"Signeurs",t2a:"Identifiant anonyme",t2b:"Main dominante",t2c:"Région et tranche d’âge, facultatif",t2d:"Consentement signé",
+t3:"Enregistrements",t3a:"Signe, signeur, session",t3b:"30 × 333 nombres",t3c:"Version du format",t3d:"Notes sur la caméra et la lumière",
+t4:"Validations",t4a:"Vérifié par un relecteur sourd",t4b:"Bon signe ? Prise propre ?",t4c:"Accepté, à refaire ou rejeté",
+r_bc:"clips de test reconnus",r_ey:"Premiers résultats",r_t:"Prometteurs, <em>et honnêtes.</em>",
+r_p:"Le prototype a reconnu les 19 clips de test sur lesquels il ne s’était jamais entraîné. Mais ils viennent tous d’un seul signeur, et seuls trois signes existent pour l’instant. La vraie précision ne sera connue que lorsque beaucoup de personnes différentes auront signé beaucoup de mots différents. C’est exactement pour cela qu’Ichara a besoin de vous.",
+r_s1:"Seuil de confiance : 50 %",r_s1p:"En dessous, le traducteur se tait au lieu de deviner.",r_s2:"Prochaine étape",r_s2p:"La précision sur un signeur que le modèle n’a jamais vu.",
+c_ey:"Pour qui",c_t:"Construit pour une communauté, <em>avec elle.</em>",
+c1t:"Les Tunisiens sourds et malentendants",c1p:"Des échanges plus simples au quotidien avec ceux qui ne signent pas : à la pharmacie, à la mairie, chez le médecin.",
+c2t:"Les familles et les proches",c2p:"Parents d’enfants sourds, frères, sœurs, collègues : apprendre les signes avec un retour immédiat de la caméra.",
+c3t:"Les enseignants et les écoles",c3p:"Un outil pour la classe et une référence commune des signes, variantes régionales comprises.",
+c4t:"Les chercheurs et les étudiants",c4p:"Un jeu de données anonyme et prêt à l’emploi pour une langue presque absente du numérique.",
+c5t:"Les développeurs",c5p:"La donnée et le modèle peuvent alimenter des applis mobiles, des bornes, des sous-titres d’appels vidéo et des jeux éducatifs.",
+c6t:"Les services publics",c6p:"Hôpitaux, mairies et transports peuvent offrir une reconnaissance de base au guichet, aux côtés des interprètes.",
+p1t:"Avec la communauté sourde",p1p:"Les signeurs sourds décident quels signes sont justes et lesquels comptent le plus.",
+p2t:"Consentement et vie privée",p2p:"Un accord avant chaque enregistrement. Pas de vidéo, pas de nom dans les données.",
+p3t:"Ouvert par défaut",p3p:"Données et modèle partagés librement pour l’éducation, la recherche et l’intérêt général.",
+p4t:"Un appui, pas un remplaçant",p4p:"Ichara soutient les interprètes. Il ne les remplace pas.",
+tl_ey:"Feuille de route",tl_t:"La suite, <em>étape par étape.</em>",
+tl1:"Maintenant",tl1t:"Un prototype qui marche",tl1p:"Outil d’enregistrement, modèle d’IA et traducteur vocal en direct, entraîné sur 3 signes.",
+tl2:"Ensuite",tl2t:"Le vocabulaire du quotidien",tl2p:"Salutations, nombres, famille, santé et urgences, choisis avec des signeurs sourds.",
+tl3:"Puis",tl3t:"Toutes les régions",tl3p:"Des journées d’enregistrement avec associations et écoles partout en Tunisie, et des contributions en ligne.",
+tl4:"Plus tard",tl4t:"Données ouvertes et appli mobile",tl4p:"Publier la base, passer des mots aux phrases courtes, et fonctionner sur téléphone.",
+j_pill:"Appel à contributeurs",j_t:"Prêtez-nous <em>vos mains.</em>",
+j_p:"Signeurs sourds, interprètes, enseignants, associations, développeurs : chaque nouvelle personne aide le traducteur à comprendre un peu plus la Tunisie. Laissez vos coordonnées, nous vous contacterons à l’ouverture des sessions d’enregistrement.",
+f_name:"Nom",f_email:"E-mail",f_role:"Je suis",ro0:"Choisir…",ro1:"Signeur sourd ou malentendant",ro2:"Interprète ou enseignant",ro3:"Une association ou une école",ro4:"Développeur ou chercheur",ro5:"Simplement curieux",
+f_city:"Ville",f_msg:"Un mot à ajouter ? (facultatif)",f_ok:"J’accepte d’être contacté au sujet d’Ichara.",f_btn:"Rejoindre le projet",f_note:"Vos informations ne sont visibles que par l’équipe du projet.",
+msg_ok:"Merci ! Vous êtes sur la liste.",msg_err:"Une erreur est survenue. Réessayez.",msg_off:"L’inscription en ligne n’est pas encore disponible sur cette page.",msg_req:"Merci d’indiquer votre nom, votre e-mail et votre profil, et de cocher la case.",msg_wait:"Envoi…",
+ft1:"Un projet ouvert pour la Langue des Signes Tunisienne",ft2:"Réalisé avec MediaPipe, PyTorch et Python",ft3:"Haut de page"},
+ar:{logo:"إشارة",n1:"الفكرة",n2:"كيف يعمل",n3:"قاعدة البيانات",n4:"المجتمع",ncta:"شارك معنا",
+h_chip:"قراءة 30 صورة",h_pill:"نموذج أوّلي · تونس 2026",h_t:"كلّ إشارة <em>تستحقّ أن تُسمَع.</em>",
+h_p:"تُعلّم «إشارة» كاميرا عاديّة أن تقرأ لغة الإشارة التونسيّة وأن تنطقها بصوت مسموع. ولتحقيق ذلك، نبني أوّل قاعدة بيانات مفتوحة للإشارات التونسيّة، مع الأشخاص الذين يستعملونها.",
+h_b1:"كن مساهمًا",h_b2:"اكتشف كيف يعمل",
+m1:"لغة الإشارة التونسيّة",m2:"لا يُحفظ أيّ فيديو",m3:"أيّ كاميرا ويب",m4:"بيانات مفتوحة",m5:"بالشراكة مع مجتمع الصمّ",m6:"333 رقمًا لكلّ صورة",
+i_ey:"الفكرة",i_t:"لغة قائمة بذاتها، <em>ما زالت غير مرئيّة للآلات.</em>",
+i_p1:"لغة الإشارة التونسيّة ليست عربيّة بالإشارة ولا فرنسيّة بالإشارة. لها مفرداتها وقواعدها ولهجاتها الجهويّة، تنتقل من يد إلى يد في العائلات والمدارس والجمعيّات.",
+i_p2:"تُدرَّب أنظمة الذكاء الاصطناعي للغة الإشارة تقريبًا على بضع لغات كبرى فقط. ما ينقص لغة الإشارة التونسيّة ليس خوارزميّة ذكيّة، بل الأمثلة: آلاف التسجيلات القصيرة لأشخاص حقيقيّين يؤدّون كلمات حقيقيّة. من هنا تبدأ «إشارة».",
+s_t:"النموذج الأوّلي اليوم",s_cap:"سُجّل واختُبر بكاميرا حاسوب محمول، ديسمبر 2026.",s_r1:"الإشارات",s_v1:"3 · عسلامة، ça va، الحمد لله",s_r2:"الأمثلة المسجّلة",s_r3:"جلسات التسجيل",s_r4:"أرقام لكلّ صورة",s_r5:"الفيديو المحفوظ",s_v5:"لا شيء",s_r6:"المعدّات",s_v6:"أيّ كاميرا ويب",
+w_ey:"كيف يعمل",w_t:"من الحركة <em>إلى الصوت.</em>",w_p:"كلّ شيء يعمل مباشرة على حاسوب محمول: حوالي ثانية واحدة بين الحركة والكلمة.",
+w1t:"الرؤية",w1p:"تصوّر الكاميرا الشخص الذي يؤدّي الإشارة، معكوسة كصورة سيلفي.",
+w2t:"التتبّع",w2p:"يحدّد MediaPipe ‏21 نقطة على كلّ يد، و8 على الوجه، و5 على الكتفين والذراعين.",
+w3t:"القياس",w3p:"تتحوّل كلّ صورة إلى 333 رقمًا: كلّ موضع منسوبًا إلى الكتفين، وسرعة حركته.",
+w4t:"التعرّف",w4p:"تقرأ شبكة عصبيّة تكراريّة (GRU) ‏30 صورة دفعة واحدة وتختار الإشارة الأرجح.",
+w5t:"النطق",w5p:"إذا كانت واثقة بما يكفي، تظهر الكلمة على الشاشة وتُنطق بصوت مسموع.",
+v_t:"داخل صورة واحدة",v_p:"تُقاس المواضع انطلاقًا من منتصف الكتفين وتُقسم على عرضهما. قريبًا أو بعيدًا، يمين الكاميرا أو يسارها، تعطي الإشارة نفسها الأرقام نفسها.",
+v1:"مؤشّرات التتبّع",v2:"اليد اليسرى",v3:"اليد اليمنى",v4:"الوجه",v5:"الكتفان والذراعان",v6:"الحركة",
+d_ey:"قاعدة البيانات",d_t:"قاموس <em>مكتوب بالحركة.</em>",d_p:"الإشارة ليست صورة، بل حركة في الزمن. لذلك كلّ مدخل في قاعدة بيانات «إشارة» هو ثانية من الحركة، محفوظة كأرقام، وليس كفيديو أبدًا.",
+d_r_t:"زرّ واحد، مثال واحد",d_r_p:"في أداة التسجيل، يكتب المساهم اسم الإشارة ومعرّفًا مجهول الهويّة، ثمّ يضغط على X. تتحوّل الصور الثلاثون التالية إلى أرقام وتُحفظ. لا تُكتب صورة الكاميرا على القرص أبدًا.",
+d_b_t:"عدد الأمثلة لكلّ إشارة",sg1:"عسلامة",sg2:"ça va",sg3:"الحمد لله",
+d_q_t:"قواعد تجعل البيانات موثوقة",
+q1t:"نقاط، لا وجوه",q1p:"تُحفظ الإحداثيّات فقط. لا يمكن لأحد إعادة بناء وجه أو غرفة من البيانات، لذا يمكن مشاركتها بحرّية.",
+q2t:"لكلّ مقطع سياقه",q2p:"يسجّل كلّ ملفّ الإشارة ومعرّفًا مجهول الهويّة والجلسة، لنختبر النموذج على أشخاص لم يرهم من قبل.",
+q3t:"تقييم نزيه",q3p:"يُفصل التدريب عن الاختبار حسب الجلسة: يُقيَّم النموذج دائمًا على تسجيلات لم يرها.",
+q4t:"تنوّع طبيعي",q4p:"أثناء التدريب يُعاد كلّ مقطع أسرع أو أبطأ قليلًا، أكبر أو أصغر، مع دوران خفيف، فيتعلّم النموذج الإشارة لا تسجيلًا بعينه.",
+q5t:"مراجعة بالعين",q5p:"تعيد أداة العرض رسم كلّ مثال كهيكل متحرّك، لاكتشاف التسجيلات الرديئة وحذفها.",
+d_f_t:"الخطوة التالية: قاعدة مشتركة ومفتوحة",d_f_p:"اليوم تعيش البيانات في مجلّدات على حاسوب واحد. غدًا يساهم مؤدّو الإشارة من كلّ أنحاء تونس، ويراجعها مراجعون صمّ، ويستطيع أيّ شخص تنزيل النتيجة.",
+t1:"الإشارات",t1a:"المعنى بالدارجة والعربيّة والفرنسيّة والإنجليزيّة",t1b:"الموضوع: تحيّات، صحّة، عائلة…",t1c:"المتغيّر الجهوي",t1d:"فيديو مرجعي لمؤدٍّ أصمّ",
+t2:"المؤدّون",t2a:"معرّف مجهول الهويّة",t2b:"اليد المهيمنة",t2c:"الجهة والفئة العمريّة، اختياري",t2d:"موافقة موقّعة",
+t3:"التسجيلات",t3a:"الإشارة، المؤدّي، الجلسة",t3b:"30 × 333 رقمًا",t3c:"إصدار الصيغة",t3d:"ملاحظات الكاميرا والإضاءة",
+t4:"المراجعات",t4a:"يراجعها مراجع أصمّ",t4b:"إشارة صحيحة؟ تسجيل نظيف؟",t4c:"مقبول، يُعاد، أو مرفوض",
+r_bc:"مقاطع اختبار تمّ التعرّف عليها",r_ey:"النتائج الأولى",r_t:"واعدة، <em>وبكلّ صراحة.</em>",
+r_p:"تعرّف النموذج الأوّلي على مقاطع الاختبار الـ19 كلّها، وهي مقاطع لم يتدرّب عليها. لكنّها كلّها من مؤدٍّ واحد، ولا توجد حتّى الآن سوى ثلاث إشارات. لن تُعرف الدقّة الحقيقيّة إلّا عندما يؤدّي أشخاص كثيرون مختلفون كلمات كثيرة مختلفة، ولهذا بالضبط تحتاجك «إشارة».",
+r_s1:"عتبة الثقة: 50٪",r_s1p:"تحتها يصمت المترجم بدل أن يخمّن.",r_s2:"المحطّة التالية",r_s2p:"الدقّة مع مؤدٍّ لم يره النموذج من قبل.",
+c_ey:"لمن",c_t:"مبنيّ من أجل مجتمع، <em>ومعه.</em>",
+c1t:"التونسيّون الصمّ وضعاف السمع",c1p:"تواصل يومي أسهل مع من لا يعرفون الإشارة: في الصيدليّة والبلديّة وعند الطبيب.",
+c2t:"العائلات والأقارب",c2p:"أولياء الأطفال الصمّ والإخوة والزملاء: تعلّم الإشارات مع ردّ فوري من الكاميرا.",
+c3t:"المعلّمون والمدارس",c3p:"أداة للقسم ومرجع مشترك للإشارات، بما في ذلك المتغيّرات الجهويّة.",
+c4t:"الباحثون والطلبة",c4p:"مجموعة بيانات مجهولة الهويّة وجاهزة للاستعمال، للغة تكاد تغيب عن العالم الرقمي.",
+c5t:"المطوّرون",c5p:"يمكن للبيانات والنموذج أن يشغّلا تطبيقات الهاتف والأكشاك وترجمة مكالمات الفيديو والألعاب التعليميّة.",
+c6t:"المرافق العموميّة",c6p:"يمكن للمستشفيات والبلديّات والنقل تقديم تعرّف أساسي على الإشارة في الشبابيك، إلى جانب المترجمين.",
+p1t:"مع مجتمع الصمّ",p1p:"المؤدّون الصمّ هم من يقرّرون أيّ الإشارات صحيحة وأيّها الأهمّ.",
+p2t:"الموافقة والخصوصيّة",p2p:"موافقة قبل كلّ تسجيل. لا فيديو ولا أسماء في البيانات.",
+p3t:"مفتوح افتراضيًّا",p3p:"البيانات والنموذج متاحان مجّانًا للتعليم والبحث والصالح العامّ.",
+p4t:"سند لا بديل",p4p:"«إشارة» تدعم المترجمين ولا تعوّضهم.",
+tl_ey:"خارطة الطريق",tl_t:"ما سيأتي، <em>خطوة بخطوة.</em>",
+tl1:"الآن",tl1t:"نموذج أوّلي يعمل",tl1p:"أداة تسجيل ونموذج ذكاء اصطناعي ومترجم صوتي مباشر، مدرّب على 3 إشارات.",
+tl2:"بعد ذلك",tl2t:"مفردات الحياة اليوميّة",tl2p:"التحيّات والأرقام والعائلة والصحّة والطوارئ، نختارها مع مؤدّين صمّ.",
+tl3:"ثمّ",tl3t:"كلّ الجهات",tl3p:"أيّام تسجيل مع الجمعيّات والمدارس في كامل تونس، والمساهمة عبر الإنترنت.",
+tl4:"لاحقًا",tl4t:"بيانات مفتوحة وتطبيق للهاتف",tl4p:"نشر القاعدة، والانتقال من الكلمات إلى الجمل القصيرة، والعمل على الهاتف.",
+j_pill:"دعوة للمساهمة",j_t:"أعِرنا <em>يديك.</em>",
+j_p:"مؤدّو إشارة صمّ، مترجمون، معلّمون، جمعيّات، مطوّرون: كلّ شخص جديد يساعد المترجم على فهم تونس أكثر. اترك بياناتك وسنتواصل معك عند فتح جلسات التسجيل.",
+f_name:"الاسم",f_email:"البريد الإلكتروني",f_role:"أنا",ro0:"اختر…",ro1:"أصمّ أو ضعيف السمع وأستعمل الإشارة",ro2:"مترجم أو معلّم",ro3:"جمعيّة أو مدرسة",ro4:"مطوّر أو باحث",ro5:"مجرّد فضول",
+f_city:"المدينة",f_msg:"هل تريد إضافة شيء؟ (اختياري)",f_ok:"أوافق على أن يتمّ التواصل معي بخصوص «إشارة».",f_btn:"انضمّ إلى المشروع",f_note:"لا يرى بياناتك إلّا فريق المشروع.",
+msg_ok:"شكرًا! تمّ تسجيلك.",msg_err:"حدث خطأ. حاول مرّة أخرى.",msg_off:"التسجيل عبر الإنترنت غير متاح بعد في هذه الصفحة.",msg_req:"يرجى إدخال الاسم والبريد الإلكتروني والصفة، والموافقة على التواصل.",msg_wait:"جارٍ الإرسال…",
+ft1:"مشروع مفتوح للغة الإشارة التونسيّة",ft2:"صُنع باستعمال MediaPipe وPyTorch وPython",ft3:"العودة إلى الأعلى"}
+};
+
+Object.assign(D.fr,{h_b2:"Comment ça marche",ncta:"Participer",pn_live:"En direct · lecture de 30 images",pn_rec:"Reconnu",ab_ey:"Ichara en bref",ab_t:"Une webcam qui <em>comprend les signes tunisiens.</em>",pn_mean:"signifie « bonjour »",pn_note:"Seuls ces points sont gardés, jamais la vidéo.",
+q_t:"« Ce qui manque à la LST, ce n’est pas un algorithme brillant. Ce sont des exemples. »",
+i_p2:"Les IA de langue des signes sont entraînées presque uniquement sur quelques grandes langues. La LST a besoin de milliers de courts enregistrements de vraies personnes signant de vrais mots. Ichara commence là.",
+j_pill:"Ouvert maintenant · Premiers contributeurs",
+j_p:"Chaque semaine sans enregistrements, c’est une semaine de plus où la LST reste invisible pour la technologie. Les premiers contributeurs choisiront les prochains signes : inscrivez-vous maintenant pour façonner le dictionnaire dès le premier jour.",
+f_btn:"Rejoindre les premiers contributeurs"});
+Object.assign(D.ar,{h_b2:"كيف يعمل",ncta:"انضمّ الآن",pn_live:"مباشر · قراءة 30 صورة",pn_rec:"تمّ التعرّف",ab_ey:"«إشارة» باختصار",ab_t:"كاميرا <em>تفهم الإشارات التونسيّة.</em>",pn_mean:"تعني «مرحبًا»",pn_note:"تُحفظ هذه النقاط فقط، ولا يُحفظ الفيديو أبدًا.",
+q_t:"«ما ينقص لغة الإشارة التونسيّة ليس خوارزميّة ذكيّة، بل الأمثلة.»",
+i_p2:"تُدرَّب أنظمة الذكاء الاصطناعي للغة الإشارة تقريبًا على بضع لغات كبرى فقط. تحتاج لغة الإشارة التونسيّة إلى آلاف التسجيلات القصيرة لأشخاص حقيقيّين يؤدّون كلمات حقيقيّة. من هنا تبدأ «إشارة».",
+j_pill:"مفتوح الآن · أوّل المساهمين",
+j_p:"كلّ أسبوع بلا تسجيلات هو أسبوع آخر تبقى فيه لغة الإشارة التونسيّة غير مرئيّة للتكنولوجيا. أوّل المساهمين هم من سيختارون الإشارات القادمة، فانضمّ الآن وساهم في تشكيل القاموس منذ اليوم الأوّل.",
+f_btn:"انضمّ إلى أوّل المساهمين"});
+const EN={msg_ok:"Thank you! You're on the list.",msg_err:"Something went wrong. Please try again.",msg_off:"Online sign-up isn't available on this page yet.",msg_req:"Please fill in your name, email and role, and tick the box.",msg_wait:"Sending…"};
+const els=[...document.querySelectorAll('[data-t]')];
+els.forEach(e=>{if(!(e.dataset.t in EN))EN[e.dataset.t]=e.innerHTML});
+const msg=document.getElementById('msg');
+let lang='en',lastMsg='';
+const T=k=>(lang==='en'?EN:D[lang])[k]??EN[k];
+const say=k=>{lastMsg=k;msg.textContent=T(k)};
+const setLang=l=>{
+  lang=(l==='fr'||l==='ar')?l:'en';
+  const r=document.documentElement;r.lang=lang;r.dir=lang==='ar'?'rtl':'ltr';
+  els.forEach(e=>{e.innerHTML=T(e.dataset.t)});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
+  document.title=lang==='ar'?'إشارة: لغة الإشارة التونسيّة':lang==='fr'?'Ichara : Langue des Signes Tunisienne':'Ichara: Tunisian Sign Language';
+  document.getElementById('wd').textContent=lang==='ar'?'عسلامة':'Asslema';
+  if(lastMsg)msg.textContent=T(lastMsg);
+  try{localStorage.setItem('ichara-lang',lang)}catch(e){}
+};
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+let saved='en';try{saved=localStorage.getItem('ichara-lang')||'en'}catch(e){}
+if(saved!=='en')setLang(saved);
+
+let db=null,uid=null;
+(async()=>{try{
+  if(!window.claude?.use)return;
+  const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  db=d;if(u)uid=await u.id();
+}catch(e){}})();
+const form=document.getElementById('f'),btn=document.getElementById('f-btn');
+form.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  const name=v('f-name'),email=v('f-email'),role=v('f-role');
+  if(!name||!/^\S+@\S+\.\S+$/.test(email)||!role||!document.getElementById('f-ok').checked){say('msg_req');return}
+  if(!db||!uid){say('msg_off');return}
+  btn.disabled=true;say('msg_wait');
+  try{
+    await db.doc("signups/"+uid).set({name,email,role,city:v('f-city'),message:v('f-msg'),lang,at:Date.now()});
+    say('msg_ok');form.reset();
+  }catch(e){say('msg_err')}
+  btn.disabled=false;
+});
+
+/* ---------- signer: skeleton + particles ---------- */
+const cv=document.getElementById('fig'),ctx=cv.getContext('2d'),tk=document.getElementById('tk'),wd=document.getElementById('wd');
+const L1=document.createElement('canvas'),l1=L1.getContext('2d'),L2=document.createElement('canvas'),l2=L2.getContext('2d');
+const OPEN=[[0,0,0],[-18,-10,-4],[-32,-24,-8],[-42,-38,-10],[-50,-50,-12],[-14,-48,0],[-17,-70,0],[-19,-85,0],[-20,-98,0],[0,-50,0],[0,-74,0],[0,-90,0],[0,-104,0],[13,-47,0],[15,-69,0],[17,-84,0],[18,-96,0],[24,-40,0],[30,-57,0],[34,-68,0],[37,-79,0]];
+const C=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+const TIPS=new Set([4,8,12,16,20]);
+const FACE=[[210,122],[210,172],[182,92],[198,88],[222,88],[238,92],[194,148],[226,148]];
+const SH=[140,218],SR=[280,218],EL=[112,318],ER=[346,268];
+/* ghost body made of particles */
+const inBody=(x,y)=>{const hx=(x-210)/48,hy=(y-120)/60;if(hx*hx+hy*hy<1)return true;if(y>170&&y<205&&Math.abs(x-210)<20)return true;if(y>=205){const w=74+(y-205)*.28;return Math.abs(x-210)<w&&y<520}return false};
+const BODY=[];while(BODY.length<420){const x=90+Math.random()*240,y=55+Math.random()*465;if(inBody(x,y))BODY.push([x,y,Math.random()*6.28,.5+Math.random()*.9])}
+const sparks=[];
+let W=0,H=0,DPR=1;
+const size=()=>{DPR=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;for(const c of [cv,L1,L2]){c.width=Math.max(1,Math.round(W*DPR));c.height=Math.max(1,Math.round(H*DPR))}for(const c of [ctx,l1,l2])c.setTransform(DPR,0,0,DPR,0,0)};
+const handAt=(t,wx,wy,s,base,spin,wave)=>{const a=base+Math.sin(t/420)*wave,ca=Math.cos(a),sa=Math.sin(a),ry=Math.sin(t/1800)*spin,cr=Math.cos(ry),sr=Math.sin(ry);
+  return OPEN.map(([x,y,z])=>{const x1=x*ca-y*sa,y1=x*sa+y*ca,x2=x1*cr+z*sr,z2=-x1*sr+z*cr,f=380/(380+z2);return [wx+x2*s*f,wy+y1*s*f,f]})};
+const seg=(g,a,b)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()};
+const skeleton=(g,t,k,X,Y,withFace)=>{
+  const wr=[X(336+Math.sin(t/420)*8),Y(150)],R=handAt(t,wr[0],wr[1],k*1.02,0,.5,.32);
+  const wl=[X(100),Y(408+Math.sin(t/900)*3)],Lh=handAt(t,wl[0],wl[1],k*.74,Math.PI+.12,.2,.03);
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle='#eeddcd';
+  g.lineWidth=2.8*k;
+  seg(g,[X(SH[0]),Y(SH[1])],[X(SR[0]),Y(SR[1])]);seg(g,[X(SH[0]),Y(SH[1])],[X(EL[0]),Y(EL[1])]);seg(g,[X(EL[0]),Y(EL[1])],wl);
+  seg(g,[X(SR[0]),Y(SR[1])],[X(ER[0]),Y(ER[1])]);seg(g,[X(ER[0]),Y(ER[1])],wr);
+  for(const H2 of [Lh,R]){for(const [a,b] of C){g.lineWidth=2.1*k*(H2[a][2]+H2[b][2])/2;seg(g,H2[a],H2[b])}}
+  for(const H2 of [Lh,R])H2.forEach((q,i)=>dot(g,q[0],q[1],(TIPS.has(i)?4.6:3.3)*k*q[2],TIPS.has(i)?'#ff7a33':'#eeddcd'));
+  if(withFace){FACE.forEach(f=>dot(g,X(f[0]),Y(f[1]),3.8*k,'#ff9a55'));[SH,SR,EL,ER].forEach(p=>dot(g,X(p[0]),Y(p[1]),6*k,'#eeddcd'))}
+  return R;
+};
+let lastT=0,on=false;
+const draw=t=>{
+  if(!W||!H)return;
+  const dt=Math.min(50,t-lastT||16);lastT=t;
+  const k=Math.min(W/420,H/530),X=x=>W/2+(x-210)*k,Y=y=>H/2+(y-275)*k;
+  ctx.clearRect(0,0,W,H);
+  /* backlight from the horizon */
+  const g=ctx.createRadialGradient(W/2,H*.9,0,W/2,H*.9,Math.max(W,H)*.7);
+  g.addColorStop(0,'hsl(20 100% 58% / .12)');g.addColorStop(.35,'hsl(20 100% 58% / .05)');g.addColorStop(.7,'hsl(20 100% 58% / .015)');g.addColorStop(1,'hsl(20 100% 58% / 0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  /* particle body */
+  for(const [x,y,p,r] of BODY){const a=.3+.2*Math.sin(t/700+p);dot(ctx,X(x+Math.sin(t/1100+p)*2.2),Y(y+Math.cos(t/1300+p)*2.2),r*k,`hsl(28 52% 87% / ${a.toFixed(3)})`)}
+  ctx.save();ctx.setLineDash([3*k,6*k]);ctx.strokeStyle='hsl(28 52% 87% / .28)';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(X(210),Y(120),48*k,60*k,0,0,6.2832);ctx.stroke();ctx.restore();
+  /* motion echo, faded as one group */
+  l2.clearRect(0,0,W,H);skeleton(l2,t-110,k,X,Y,false);skeleton(l2,t-220,k,X,Y,false);
+  ctx.globalAlpha=.16;ctx.drawImage(L2,0,0,W,H);ctx.globalAlpha=1;
+  /* main skeleton, faded as one group */
+  l1.clearRect(0,0,W,H);const R=skeleton(l1,t,k,X,Y,true);
+  ctx.globalAlpha=.94;ctx.drawImage(L1,0,0,W,H);ctx.globalAlpha=1;
+  /* fingertip glow + sparks */
+  for(const i of TIPS){const q=R[i];const gg=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],14*k);gg.addColorStop(0,'hsl(20 100% 60% / .5)');gg.addColorStop(1,'hsl(20 100% 60% / 0)');ctx.fillStyle=gg;ctx.fillRect(q[0]-14*k,q[1]-14*k,28*k,28*k);
+    if(Math.random()<.18)sparks.push({x:q[0],y:q[1],vx:(Math.random()-.5)*.05*k,vy:-(.03+Math.random()*.05)*k,life:1})}
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt/1100;if(s.life<=0){sparks.splice(i,1);continue}dot(ctx,s.x,s.y,1.6*k*s.life+.4,`hsl(24 100% 66% / ${(s.life*.8).toFixed(3)})`)}
+  /* 30-frame reading cycle */
+  const c=(t%3000)/2200,full=c>=1;
+  tk.style.width=Math.min(100,c*100).toFixed(1)+'%';
+  if(full!==on){on=full;wd.classList.toggle('on',on)}
+};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ro=new ResizeObserver(()=>{size();if(still)draw(2500)});ro.observe(cv);
+size();
+let visible=true;
+const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(cv);
+if(still){draw(2500)}else{const loop=t=>{if(visible)draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>

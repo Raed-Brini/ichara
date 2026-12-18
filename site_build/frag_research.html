@@ -1,0 +1,56 @@
+<section class="band db" id="research">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill" data-t="rs_ey">For researchers</span>
+      <h2 data-t="rs_t">The method, <em>in the open.</em></h2>
+      <p data-t="rs_p">Everything needed to judge, repeat or improve the prototype: what goes in, how it learns, what the data contains, and where the evidence is still thin.</p>
+    </div>
+    <div class="rgrid">
+      <div class="card">
+        <h3 data-t="mc_t">Model card</h3>
+        <dl class="kv">
+          <div><dt data-t="mc1">Input</dt><dd><code>30 × 333</code></dd></div>
+          <div><dt data-t="mc2">Architecture</dt><dd data-t="mc2v">GRU, 2 layers, 128 units → 64 → softmax</dd></div>
+          <div><dt data-t="mc3">Regularisation</dt><dd data-t="mc3v">Dropout 0.2 (GRU), 0.3 (head)</dd></div>
+          <div><dt data-t="mc4">Training</dt><dd data-t="mc4v">Adam, lr 0.001, batch 8, 40 epochs, class-weighted loss</dd></div>
+          <div><dt data-t="mc5">Augmentation</dt><dd data-t="mc5v">Speed ±15%, scale ±10%, rotation ±0.1 rad; no mirroring</dd></div>
+          <div><dt data-t="mc6">Split</dt><dd data-t="mc6v">80/20 by recording session (GroupShuffleSplit)</dd></div>
+          <div><dt data-t="mc7">Decision</dt><dd data-t="mc7v">Speak only if confidence ≥ 0.5</dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        <h3 data-t="dc_t">Data card</h3>
+        <dl class="kv">
+          <div><dt data-t="dc1">Content</dt><dd data-t="dc1v">MediaPipe Holistic landmarks only</dd></div>
+          <div><dt data-t="dc2">Per frame</dt><dd data-t="dc2v">2 × 21 hand, 8 face, 5 pose points, + velocities</dd></div>
+          <div><dt data-t="dc3">Normalisation</dt><dd data-t="dc3v">Shoulder centre, divided by shoulder width</dd></div>
+          <div><dt data-t="dc4">Size today</dt><dd data-t="dc4v">119 sequences, 3 signs, 9 sessions</dd></div>
+          <div><dt data-t="dc5">Signers today</dt><dd data-t="dc5v">1 (the founder)</dd></div>
+          <div><dt data-t="dc6">Personal data</dt><dd data-t="dc6v">No images, audio or names; anonymous signer ID</dd></div>
+          <div><dt data-t="dc7">Consent</dt><dd data-t="dc7v">Written consent before every future session</dd></div>
+        </dl>
+      </div>
+      <div class="card lim">
+        <h3 data-t="lm_t">Known limits</h3>
+        <ol>
+          <li data-t="lm1">All 119 recordings come from one signer, so 19/19 says nothing yet about new people.</li>
+          <li data-t="lm2">The test split contained only 2 of the 3 signs.</li>
+          <li data-t="lm3">The best checkpoint was chosen on the same held-out set it was scored on, which makes the score optimistic.</li>
+          <li data-t="lm4">Three isolated words are not a language: no sentences, facial grammar or regional variants yet.</li>
+        </ol>
+        <h3 class="nx" data-t="nx_t">The next experiment</h3>
+        <p data-t="nx_p">Record 10 Deaf signers on 20 everyday signs, then report leave-one-signer-out accuracy with a confusion matrix, on a test set never used to pick the model.</p>
+      </div>
+    </div>
+    <div class="card cite">
+      <div><h3 data-t="ci_t">Cite this work</h3><p data-t="ci_p">Prototype and dataset description, December 2026.</p></div>
+<pre><code>@misc{brini2026ichara,
+  author = {Raed Brini},
+  title  = {Ichara: Recognising Tunisian Sign Language
+            from Webcam Landmarks},
+  year   = {2026},
+  note   = {Prototype and open dataset in progress}
+}</code></pre>
+    </div>
+  </div>
+</section>

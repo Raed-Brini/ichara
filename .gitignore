@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+
+# Local tools and editor settings
+.claude/
+paper/tools/
+
+# Heavy 3D assets and intermediate renders (regenerate with site_build/*.sh)
+site_build/assets/
+site_build/final/
+site_build/renders/
+site_build/files*.json
+site_build/tmp_*
+
+# Website build output: the published copy lives in docs/
+/index.html
+/thumb.jpg
+/media/
+
+# Paper build artefacts
+paper/*.pdf
+paper/*.aux
+paper/*.log
+
+# Earlier draft of the paper (superseded by paper/)
+Research_Paper*.pdf

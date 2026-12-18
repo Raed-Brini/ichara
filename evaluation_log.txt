@@ -1,0 +1,29 @@
+
+========================================
+EVALUATION RUN: 2026-07-29 21:14:19
+Evaluated on 19 validation sequences.
+
+--- CONFUSION MATRIX (Test Set) ---
+[[12  0]
+ [ 0  7]]
+
+--- CLASSIFICATION REPORT ---
+Could not generate classification report (possibly incomplete classes in test set): Number of classes, 2, does not match size of target_names, 3. Try specifying the labels parameter
+
+--- PER-SIGNER ACCURACY ---
+Signer 'raed': 100.00% (on 19 samples)
+
+--- THRESHOLD ANALYSIS ---
+Threshold 0.30:
+  Accuracy (on accepted): 100.00%
+  Coverage (fraction accepted): 100.00%
+
+Threshold 0.50:
+  Accuracy (on accepted): 100.00%
+  Coverage (fraction accepted): 100.00%
+
+Threshold 0.70:
+  Accuracy (on accepted): 100.00%
+  Coverage (fraction accepted): 5.26%
+
+========================================

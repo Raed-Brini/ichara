@@ -1,0 +1,42 @@
+<section class="band anat" id="anatomy" style="padding-top:0">
+  <div class="wrap">
+    <div class="anat-top">
+      <div class="head" style="margin:0">
+        <span class="pill" data-t="a_ey">Anatomy of a sign</span>
+        <h2 data-t="a_t">Turn a real recording <em>in your hands.</em></h2>
+        <p data-t="a_p">These are not animations. Each sign below is one real example from the dataset: 30 frames, 21 points per hand, exactly as the model reads them. Drag to turn it, scrub through time, and watch the numbers change.</p>
+      </div>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="Sign" data-ta="a_sign">
+          <button type="button" data-s="asslema" aria-pressed="true" data-t="sg1">Asslema</button><button type="button" data-s="cava" aria-pressed="false" data-t="sg2">Ça va</button><button type="button" data-s="hamdoullah" aria-pressed="false" data-t="sg3">El hamdoulillah</button>
+        </div>
+        <div class="scrub">
+          <button type="button" class="play" id="vplay" aria-label="Pause" data-ta="a_pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="ip" d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg></button>
+          <label class="sr" for="vt" data-t="a_time">Frame</label>
+          <input type="range" id="vt" min="1" max="30" step="1" value="1">
+          <output id="vto" for="vt">01/30</output>
+        </div>
+        <div class="chips" role="group" aria-label="Layers" data-ta="a_layers">
+          <label><input type="checkbox" id="ly-tr" checked><span data-t="a_l1">Paths in time</span></label>
+          <label><input type="checkbox" id="ly-bd" checked><span data-t="a_l2">Face and shoulders</span></label>
+          <label><input type="checkbox" id="ly-gh"><span data-t="a_l3">Every frame at once</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <figure class="person">
+        <canvas id="pv" role="img" aria-label="A realistic 3D person performing the selected sign, posed from the same real recording, frame by frame." data-ta="a_pva"></canvas>
+        <figcaption class="tag"><b data-t="a_pv">What people see</b><span data-t="a_pv2">A 3D person, posed from this exact recording</span></figcaption>
+      </figure>
+      <figure class="viewer">
+        <canvas id="vw" tabindex="0" role="img" aria-label="A 3D skeleton of a real recorded sign. Drag or use the arrow keys to turn it." data-ta="a_canvas"></canvas>
+        <figcaption class="vhud">
+          <span class="vh0"><b data-t="a_mv">What the model reads</b></span>
+          <span class="vh1"><span data-t="a_wrist">Wrist</span> <code id="vxyz">x 0.000 · y 0.000 · z 0.000</code></span>
+          <span class="vh2" data-t="a_drag">Drag to turn · arrows on keyboard</span>
+        </figcaption>
+        <div class="nums" aria-hidden="true"><code id="vnum"></code></div>
+      </figure>
+    </div>
+  </div>
+</section>
