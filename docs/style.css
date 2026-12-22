@@ -2,7 +2,7 @@
   --paper:#F1F2EA; --white:#FAFAF3; --ink:#1B1F14; --soft:#4B5140; --olive:#59661F; --young:#C9D66B; --pom:#A8324A;
   --hair:1px solid #1B1F14; --faint:1px solid #B9BDA8;
   --word:"Markazi Text","Amiri",Georgia,serif; --text:"Alexandria","Segoe UI",Tahoma,sans-serif;
-  --gut:clamp(18px,4vw,64px); --sec:clamp(88px,12vw,184px);
+  --gut:clamp(18px,4vw,64px); --sec:clamp(68px,8.5vw,132px);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:60px;-webkit-text-size-adjust:100%}
@@ -12,6 +12,7 @@ h1,h2,h3{font-family:var(--word);font-weight:600;text-wrap:balance}
 p{text-wrap:pretty}
 h2{font-size:clamp(44px,5.6vw,88px);line-height:.92;letter-spacing:-.012em}
 [lang=ar] h1,[lang=ar] h2{line-height:1.12;letter-spacing:0}
+[lang=ar] .wideh h2{line-height:1.05}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pom);outline-offset:3px}
@@ -52,6 +53,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero .plate{height:min(calc(100svh - 190px),62vw);min-height:360px}
 .hero figcaption{border-top:var(--hair);background:var(--paper);padding:12px 0 16px;display:grid;gap:8px}
 .cap b{font:600 25px/1 var(--word);margin-inline-end:8px}
+.hear{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 15px 4px 11px;background:none;border:var(--hair);font:500 15px/1 var(--text);cursor:pointer;vertical-align:middle}
+.hear svg{width:19px;height:19px;fill:currentColor;flex:none}
+.hear:hover{background:var(--young)}
+.hear:active{background:var(--ink);color:var(--white)}
+.cap .hear{margin-inline-end:10px}
+.def .hear{align-self:center}
 .turn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px}
 .turn button{min-width:84px;min-height:44px;background:none;border:var(--hair);cursor:pointer;font-weight:500}
 .turn button:hover{background:var(--young)}
@@ -119,6 +126,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 section.blank,.sees,.res{padding:var(--sec) var(--gut)}
 .intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px clamp(28px,6vw,110px);align-items:end;margin-bottom:clamp(40px,5vw,76px)}
 .intro>div{display:grid;gap:14px}
+/* two sections open with one long line instead of the usual pair, to break the rhythm */
+.wideh{grid-template-columns:minmax(0,1fr);gap:26px}
+.wideh h2{font-size:clamp(46px,8.6vw,142px);line-height:.88}
+.wideh>div{grid-template-columns:1fr 1fr;gap:14px clamp(28px,6vw,110px);max-width:1080px}
 .cols{columns:4 230px;column-gap:0;column-rule:var(--hair);margin-inline:calc(-1*clamp(12px,1.6vw,26px))}
 .grp{padding-inline:clamp(12px,1.6vw,26px)}
 .grp h3{font-size:46px;line-height:1;color:var(--olive);padding:4px 0 8px;break-after:avoid}
@@ -219,6 +230,7 @@ footer{display:grid;grid-template-columns:7fr 5fr;gap:20px clamp(28px,6vw,110px)
   .hero figcaption{gap:4px;padding-bottom:10px}
   .cap{font-size:15px;line-height:1.45}
   .say{padding:22px 0 48px}
+  .wideh>div{grid-template-columns:minmax(0,1fr)}.wideh h2{font-size:clamp(46px,14vw,90px)}
   .signs,.intro,.resg,.raed,.join,.bench,footer{grid-template-columns:minmax(0,1fr)}
   .entry:nth-of-type(1){padding-inline-end:0;border-inline-end:0;border-bottom:var(--hair)}
   .entry:nth-of-type(2){padding-inline-start:0;gap:20px}
@@ -237,3 +249,5 @@ footer{display:grid;grid-template-columns:7fr 5fr;gap:20px clamp(28px,6vw,110px)
 @media(max-width:460px){#f{grid-template-columns:minmax(0,1fr)}.tray .btn{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.head,.tray,.turn,#f{display:none}}
+.def .hear{align-self:baseline}
+@media(max-width:780px){.cap [data-t=d1]{display:block;margin-top:6px}}

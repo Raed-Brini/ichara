@@ -42,6 +42,12 @@ function turner(box, onFrame, { points } = {}) {
   return { go, play, stop, get f() { return f; }, get playing() { return !!timer; } };
 }
 
+/* ---------------- Raed's voice; recorded, because most computers have no Arabic voice ---------------- */
+const voices = {};
+const voice = k => voices[k] = voices[k] || Object.assign(new Audio(`media/voice/${k}.wav`), { preload: 'auto' });
+const say = k => { Object.values(voices).forEach(v => v.pause()); const a = voice(k); a.currentTime = 0; a.play().catch(() => {}); };
+$$('.hear').forEach(b => { b.addEventListener('pointerenter', () => voice(b.dataset.voice)); b.addEventListener('click', () => say(b.dataset.voice)); });
+
 /* ---------------- engraved figures ---------------- */
 $$('.flip').forEach((fig, n) => {
   const key = fig.dataset.sign, J = JOINTS[key], cv = $('.plate', fig), g = cv.getContext('2d'), imgs = Array(30).fill(null);

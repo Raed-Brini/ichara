@@ -9,7 +9,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ichara: this dictionary has three words so far">
 <meta property="og:description" content="A Tunisian Sign Language dictionary that a webcam can read. By Raed Brini, Tunis.">
-<meta property="og:image" content="https://raed-brini.github.io/ichara/thumb.jpg">
+<meta property="og:image" content="https://raed-brini.github.io/ichara/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An engraved figure waves in front of the Arabic word asslema, hello. This dictionary has three words so far.">
+<meta property="og:site_name" content="Ichara">
 <meta property="og:url" content="https://raed-brini.github.io/ichara/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B1F14'/%3E%3Cg stroke='%23C9D66B' stroke-width='1.6'%3E%3Cpath d='M16 27 8 14M16 27 12.500 7M16 27 18 6M16 27 23.500 10'/%3E%3C/g%3E%3Cg fill='%23F1F2EA'%3E%3Ccircle cx='16' cy='27' r='2.400'/%3E%3Ccircle cx='8' cy='14' r='2'/%3E%3Ccircle cx='12.500' cy='7' r='2'/%3E%3Ccircle cx='18' cy='6' r='2'/%3E%3Ccircle cx='23.500' cy='10' r='2'/%3E%3C/g%3E%3C/svg%3E">
@@ -48,7 +52,7 @@
   <figure class="flip" data-sign="asslema">
     <canvas class="plate" role="img" aria-label="Engraved figure signing asslema: the hand leaves the forehead and opens into a wave." data-ta="alt1"></canvas>
     <figcaption>
-      <p class="cap"><b>asslema</b> <span data-t="d1">Hello. The hand leaves the forehead and opens into a wave.</span></p>
+      <p class="cap"><b>asslema</b> <button type="button" class="hear" data-voice="asslema"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.500h3.500L11 4v12l-4.500-3.500H3z"/><path d="M13.500 7.500a4 4 0 0 1 0 5M15.500 5a7.500 7.500 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.600"/></svg><span data-t="hear">Hear it</span></button> <span data-t="d1">Hello. The hand leaves the forehead and opens into a wave.</span></p>
       <div class="turn"></div>
     </figcaption>
   </figure>
@@ -62,14 +66,14 @@
       <figcaption><div class="turn"></div></figcaption>
     </figure>
     <div class="def">
-      <h3><span lang="ar" dir="rtl">لاباس</span> <small>labes</small></h3>
+      <h3><span lang="ar" dir="rtl">لاباس</span> <small>labes</small> <button type="button" class="hear" data-voice="cava"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.500h3.500L11 4v12l-4.500-3.500H3z"/><path d="M13.500 7.500a4 4 0 0 1 0 5M15.500 5a7.500 7.500 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.600"/></svg><span data-t="hear">Hear it</span></button></h3>
       <p data-t="d2">How are you? Also the answer: I'm fine. A small movement of the fingers, beside the shoulder.</p>
       <p class="ex" data-t="x2">Recorded 39 times. In tests on sessions it had never seen, the computer read it correctly 89 times out of 100.</p>
     </div>
   </article>
   <article class="entry">
     <div class="def">
-      <h3><span lang="ar" dir="rtl">الحمد لله</span> <small>el hamdoulillah</small></h3>
+      <h3><span lang="ar" dir="rtl">الحمد لله</span> <small>el hamdoulillah</small> <button type="button" class="hear" data-voice="hamdoullah"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.500h3.500L11 4v12l-4.500-3.500H3z"/><path d="M13.500 7.500a4 4 0 0 1 0 5M15.500 5a7.500 7.500 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.600"/></svg><span data-t="hear">Hear it</span></button></h3>
       <p data-t="d3">Thank God, all is well. An open hand in front of the face, moving gently away from it.</p>
       <p class="ex" data-t="x3">Recorded 51 times. Read correctly 87 times out of 100. Asslema, with 29 recordings, was the hardest: 82 out of 100.</p>
     </div>
@@ -114,7 +118,7 @@
 </section>
 
 <section class="blank" id="blank">
-  <div class="intro">
+  <div class="intro wideh">
     <h2 data-t="b_h">The rest of the book is blank.</h2>
     <div>
       <p data-t="b_p">These are words people need at the doctor's, at school and at home. None of them has been recorded for Ichara. If you sign Tunisian Sign Language, touch the empty boxes of the words you could sign for us.</p>
@@ -126,7 +130,7 @@
 </section>
 
 <section class="sees" id="sees">
-  <div class="intro">
+  <div class="intro wideh">
     <h2 data-t="c_h">What the computer sees instead of you</h2>
     <div>
       <p data-t="c_p">The camera picture is never saved. Thirty times per recording, Ichara notes where the hands, face, shoulders and elbows are, measured from the middle of the shoulders, and how fast they are moving. That makes 333 numbers per frame.</p>
@@ -164,6 +168,7 @@
     </div>
     <div class="notes">
       <p data-t="r_p1">Look at the second bar. With the hands hidden, the model is almost as good. For three signs, the path of the arm is enough to tell them apart, so I can't claim yet that it reads the shape of a hand. More words will settle that.</p>
+      <p data-t="r_p3">Seven of the 119 recordings barely show a hand. It gets almost all of those wrong, and 92 out of 100 of the others right. So better recordings may help more than a better model.</p>
       <p data-t="r_p2">Every recording is mine, so nothing here shows that it works for you. It reads single words and knows nothing of grammar, facial expression or the way signs differ between regions. It is meant to stand beside human interpreters, never in place of them.</p>
     </div>
   </div>

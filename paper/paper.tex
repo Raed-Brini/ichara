@@ -30,7 +30,9 @@
 \input{numbers}
 \newcommand{\LST}{LST}
 
-\title{\vspace{-1.2cm}\textbf{Recognising Tunisian Sign Language from Webcam Landmarks:\\a Real-Time Pipeline and a Leakage-Aware Evaluation}}
+\title{\vspace{-1.2cm}\textbf{Recognising Tunisian Sign Language\\
+from Webcam Landmarks:\\
+a Real-Time Pipeline and a Leakage-Aware Evaluation}}
 \author{Raed Brini\\[2pt]\small Tunis, Tunisia}
 \date{\small December 2026}
 
@@ -52,7 +54,9 @@ summaries. Probes then qualify this number: a model given no hand landmarks at a
 so at this vocabulary size the signs are separable from coarse arm trajectory and face-relative position, and
 recording conditions cannot yet be ruled out as a cue; the fully trained model is also over-confident (mean
 confidence \MeanConf{}, expected calibration error \ECE{}), so a confidence threshold alone cannot make the live
-system safe. A data audit finds that \NoHandFrames{} of frames have no tracked hand. I release the code and recording tool so the dataset
+system safe. A data audit finds that \NoHandFrames{} of frames have no tracked hand, and that
+\WeakN{} recordings in which the hand is almost never tracked account for \WeakShare{} of the errors: accuracy is
+\WeakAcc{} on them and \RestAcc{} on the other \RestN{}. I release the code and recording tool so the dataset
 can grow with the Deaf community, which is the real bottleneck.
 \end{abstract}
 
@@ -65,7 +69,7 @@ recurrent networks, evaluation methodology, data leakage, calibration.
 \caption{One real recording of the sign \emph{Asslema} (``hello''), the 30 frames that the model reads.
 \textbf{Left:} the tracked hand landmarks drawn as a long exposure; earlier frames fade, fingertip paths are traced.
 \textbf{Right:} the same recording retargeted onto a 3D human in Blender, used only for visualisation and
-for explaining the system to non-specialists. No video is stored: only the landmark coordinates.}
+for explaining the system to non-specialists, and shown mirrored, as the recorder sees the signer. No video is stored: only the landmark coordinates.}
 \label{fig:teaser}
 \end{figure}
 
@@ -347,13 +351,26 @@ several properties of the data visible that summary statistics hide.
 \item \textbf{Tracking gaps are the norm.} \NoHandFrames{} of frames have no tracked hand and rely on
 carry-forward; \SeqHandless{} of sequences contain at least one gap. The status flags are therefore not a detail
 but a large part of the input.
+\item \textbf{A few recordings hold almost no hand, and they account for \WeakShare{} of the errors.} A typical recording has a
+tracked hand in \HandMedian{} of its 30 frames, but in \WeakN{} of the 119 a hand is tracked in fewer than eight frames, and in
+\WeakNone{} of those in none at all. Under LOSO the full model classifies these \WeakN{} correctly only \WeakAcc{} of the time,
+against \RestAcc{} for the remaining \RestN{} (averaged over seeds). \WeakAss{} of the \WeakN{} are \emph{Asslema}, which goes a
+long way towards explaining why that sign has the lowest recall in Section~\ref{sec:results}. I keep them in every reported
+score, because removing them after seeing the errors would flatter the model. The remedy belongs in the recording tool, which
+should refuse a take in which the hand was not seen.
+\item \textbf{The duration of a recording was never logged.} The recorder stores 30 consecutive frames as fast as its loop
+runs, without timestamps. On the same laptop and the same images, the tracker alone took a median of \TrackMs{}\,ms per image in one run and
+\TrackMsSlow{}\,ms in another, and about 200\,ms in an earlier test. I have not established why it varies so much. A recording
+therefore probably lasted somewhere between one and six seconds, and I cannot say which. Speed is therefore an uncontrolled variable: the velocity features measure change per frame, not per second, and may
+differ between sessions. This may also be one reason why removing velocity does not hurt. Future recordings should store a
+timestamp per frame and be resampled to a fixed rate.
 \item \textbf{The signs are one-handed in practice.} Hand slot A is tracked in \TrackA{} of frames, slot B in only
 \TrackB{}.
 \item \textbf{Duplicate hands.} In \DupFrames{} of frames (\DupSeq{} of sequences) both hand slots contain the same
 hand, a tracker artefact that currently reaches the model unfiltered.
 \item \textbf{Hand slots are mostly, not always, anatomical.} Slot A lies nearer the corresponding shoulder in
-\HandLabelOK{} of tracked frames; in the rest, the mirrored webcam image or a tracker swap places it on the
-other side.
+\HandLabelOK{} of tracked frames; in the rest a tracker swap places it on the other side. The recorder also mirrors the
+webcam image before tracking, as in a selfie view, so ``left'' and ``right'' in the data are those of the mirror image.
 \item \textbf{Depth rotation.} Normalisation fixes the 3D shoulder distance to exactly one unit, but when the signer
 turns, the projected shoulder width shrinks and the whole body appears smaller in the image plane for several
 frames. This is a real pose change, not a normalisation error, and it is a natural target for a rotation-invariant
@@ -378,6 +395,8 @@ trajectory alone, and the session--sign confound means recording conditions may 
 the core of a real vocabulary, is not yet demonstrated.
 \item \textbf{Calibration.} The fully trained model is over-confident, so the speaking threshold is not a reliable
 safety mechanism until confidence is calibrated.
+\item \textbf{Recording quality and timing.} Takes without a visible hand and unlogged frame rates
+(Section~\ref{sec:audit}) blur what the scores measure. Both can be fixed at recording time, not afterwards.
 \item \textbf{Engineering details.} Training sequences start with zero velocity while the live sliding window does
 not; speech currently blocks the video loop; and the same word cannot be spoken twice in a row. Each has a
 known fix.
@@ -394,7 +413,8 @@ carry identifying traits of a signer and should be shared under clear terms.
 The protocol in this paper is ready for the data it is missing. The next experiment is to record at least ten Deaf
 signers on twenty everyday signs, with signs mixed within sessions, and to report leave-one-signer-out accuracy
 on a test set never used for model selection, with a separate validation split for choosing epochs and
-thresholds. Further steps are filtering duplicate-hand frames, a rotation-aware normalisation, a ``no sign''
+thresholds. The recorder should first be changed to log a timestamp per frame and to reject
+takes in which the hand is not tracked. Further steps are filtering duplicate-hand frames, a rotation-aware normalisation, a ``no sign''
 class so the translator stays quiet between signs, temperature scaling~\cite{guo2017} for the speaking threshold,
 mirroring only for signs verified as symmetric, and continuous recognition with output in Arabic script.
 
@@ -408,7 +428,7 @@ body-relative representation with explicit tracking flags, the session-aware eva
 because the main obstacle for \LST{} is not modelling but data. Growing that data together with the Deaf
 community is the next step.
 
-\paragraph{Reproducibility.} All experiments run from \texttt{paper/experiments/} (\texttt{audit.py},
+\paragraph{Reproducibility.} All experiments run from \texttt{paper/experiments/} (\texttt{audit.py}, \path{audit_hands.py},
 \texttt{experiments.py}, \texttt{figures.py}); every number in this paper is generated from their output. The
 full set of experiments took about \Runtime{} minutes on a laptop with an NVIDIA RTX 5060 GPU.
 

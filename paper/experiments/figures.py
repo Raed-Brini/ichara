@@ -107,5 +107,8 @@ for c in CLS: N['Rec' + {'al hamdux': 'Ham', 'asslemax': 'Ass', 'cvx': 'Cav'}[c]
 N['NoHandFrames'] = pc(A['frames_no_hand']); N['SeqHandless'] = pc(A['seq_with_any_handless_frame'], 0)
 N['TrackA'] = pc(A['tracking']['left_hand']); N['TrackB'] = pc(A['tracking']['right_hand']); N['DupFrames'] = pc(A['frames_duplicate_hands']); N['DupSeq'] = pc(A['seq_with_duplicate'])
 N['HandLabelOK'] = pc(A['left_label_near_left_shoulder'], 0); N['Runtime'] = f"{R['runtime_s']/60:.0f}"
+H = json.load(open(os.path.join(HERE, 'audit_hands.json')))
+N['WeakN'] = str(H['weak_lt8']); N['WeakNone'] = str(H['no_hand']); N['WeakAcc'] = pc(H['acc_weak']); N['RestAcc'] = pc(H['acc_rest']); N['RestN'] = str(A['n'] - H['weak_lt8'])
+N['WeakShare'] = pc(H['error_share_weak'], 0); N['WeakAss'] = str(H['weak_per_class']['asslemax']); N['HandMedian'] = f"{H['median_hand_frames']:.0f}"; N['TrackMs'] = f"{min(H['ms_runs']):.0f}"; N['TrackMsSlow'] = f"{max(H['ms_runs']):.0f}"
 open(os.path.join(PAPER, 'numbers.tex'), 'w', encoding='utf-8').write('\n'.join(f'\\newcommand{{\\{k}}}{{{v}}}' for k, v in N.items()) + '\n')
 print(json.dumps(N, indent=1, ensure_ascii=False))

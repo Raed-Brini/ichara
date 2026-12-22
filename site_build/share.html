@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..700&family=Markazi+Text:wght@400..700&display=swap">
+<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;background:#F1F2EA;color:#1B1F14;position:relative}
+.g{position:absolute;right:34px;top:-46px;font:700 455px/1 "Markazi Text";color:#C9D66B;white-space:nowrap;direction:rtl}
+canvas{position:absolute;right:62px;bottom:0;width:532px;height:580px}
+h1{position:absolute;left:56px;bottom:138px;width:560px;font:600 84px/.92 "Markazi Text";letter-spacing:-.01em}
+.f{position:absolute;left:56px;bottom:42px;font:400 22px/1.3 Alexandria}.f b{display:block;font:600 36px/1.1 "Markazi Text";margin-bottom:5px}</style></head>
+<body><p class="g">عسلامة</p><canvas id="c" width="1064" height="1160"></canvas><h1>This dictionary has three words so far.</h1><p class="f"><b><span lang="ar">إشارة</span> Ichara</b>Tunisian Sign Language, read by a webcam</p>
+<script src="../docs/joints.js"></script><script>const J=JOINTS.asslema,n=25,im=new Image();im.onload=()=>{const g=c.getContext('2d'),s=Math.min(1064/J.w,1160/J.h),w=J.w*s,h=J.h*s,x=(1064-w)/2,y=1160-h;g.drawImage(im,x,y,w,h);const P=J.f[n].map(p=>[x+p[0]*w,y+p[1]*h]);g.strokeStyle=g.fillStyle='#A8324A';g.lineWidth=4;g.beginPath();[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]].forEach(([a,b])=>{g.moveTo(...P[a]);g.lineTo(...P[b])});g.stroke();P.forEach(p=>{g.beginPath();g.arc(...p,6.5,0,7);g.fill()});document.fonts.ready.then(()=>document.title='ready')};im.src='../docs/media/asslema/'+n+'.webp'</script></body></html>

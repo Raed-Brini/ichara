@@ -164,7 +164,7 @@ const Ichara = (() => {
 
   async function open() {
     focus = 'recbtn'; set('load');
-    KEYS.forEach(load);
+    KEYS.forEach(voice);
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false }); video.srcObject = stream; await video.play(); }
     catch (e) { close(); set('idle', 'denied'); return; }
     const id = ++run; view(id);
@@ -172,9 +172,7 @@ const Ichara = (() => {
     if (id !== run) return; look(); set('ready'); idleTrack(id);
   }
   function close() { run++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; result = null; count.textContent = ''; og.clearRect(0, 0, OW, OH); if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
-  /* recorded Arabic, because most computers have no Arabic voice of their own */
-  const voice = {}; const load = k => voice[k] = voice[k] || Object.assign(new Audio(`media/voice/${k}.wav`), { preload: 'auto' });
-  function speak() { if (!result) return; const a = load(KEYS[result.p.indexOf(Math.max(...result.p))]); a.currentTime = 0; a.play().catch(() => {}); }
+  function speak() { if (result) say(KEYS[result.p.indexOf(Math.max(...result.p))]); }
   async function record() {
     const id = run; result = null; focus = 'recbtn'; gf = 0; set('count'); drawGuide();
     for (const n of [3, 2, 1]) { count.textContent = n; for (let k = 0; k < 6; k++) { drawPoints(look()); await wait(110); if (id !== run) return; } }
