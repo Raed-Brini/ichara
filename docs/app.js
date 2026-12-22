@@ -74,21 +74,22 @@ $$('.flip').forEach((fig, n) => {
 /* ---------------- blank pages ---------------- */
 const picked = new Set(), extra = [];                      // indexes into WORDS, plus the visitor's own words
 const LI = { en: 0, fr: 1, ar: 2 };
-const label = i => WORDS[i][LI[lang]];
+const word = i => WORDS[i][2], gloss = i => lang === 'ar' ? '' : WORDS[i][LI[lang]];      // Arabic is always the headword
+const label = i => gloss(i) ? `${word(i)} (${gloss(i)})` : word(i);
 const base = c => c.normalize('NFD').replace(/[\u0300-\u036f\u0653-\u0655]/g, '').replace(/[أإآ]/, 'ا').replace('œ', 'o').toLocaleUpperCase();
 function pages() {
-  const col = new Intl.Collator(lang, { sensitivity: 'base' }), ids = WORDS.map((_, i) => i).sort((a, b) => col.compare(label(a), label(b)));
+  const col = new Intl.Collator('ar', { sensitivity: 'base' }), ids = WORDS.map((_, i) => i).sort((a, b) => col.compare(word(a), word(b)));
   const box = $('#cols'); box.textContent = ''; let last = '', grp;
   ids.forEach(i => {
-    const L = base(label(i)[0]);
+    const L = base(word(i)[0]);
     if (L !== last) { last = L; grp = document.createElement('div'); grp.className = 'grp'; const h = document.createElement('h3'); h.textContent = L; grp.append(h); box.append(grp); }
     const b = document.createElement('button'), w = document.createElement('b'), s = document.createElement('i');
-    b.type = 'button'; b.className = 'wd'; b.dataset.i = i; w.textContent = label(i); b.append(w, s); grp.append(b);
+    b.type = 'button'; b.className = 'wd'; b.dataset.i = i; w.textContent = word(i); w.lang = 'ar'; b.append(w); if (gloss(i)) { const g = document.createElement('small'); g.textContent = gloss(i); g.dir = 'ltr'; b.append(g); } b.append(s); grp.append(b);
   });
   marks();
 }
 function marks() {
-  $$('.wd').forEach(b => { const on = picked.has(+b.dataset.i); b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = ui(on ? 'mine' : 'can'); b.setAttribute('aria-label', `${label(+b.dataset.i)}: ${ui('empty')}. ${ui('can')}`); });
+  $$('.wd').forEach(b => { const on = picked.has(+b.dataset.i); b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = ui(on ? 'mine' : 'can'); b.setAttribute('aria-label', `${gloss(+b.dataset.i) || word(+b.dataset.i)}: ${ui('empty')}. ${ui('can')}`); });
   const list = [...[...picked].map(label), ...extra], n = list.length, tray = $('#tray');
   tray.hidden = !n || joinSeen; $('#traytxt').textContent = n ? (n === 1 ? ui('one') : ui('many').replace('{n}', n)) : ''; $('#traylist').textContent = list.join(lang === 'ar' ? '، ' : ', ');
   const m = $('#mine'); m.textContent = '';

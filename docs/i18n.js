@@ -65,7 +65,7 @@ fr: {n0:"Essayer", h_b:"Signez-lui quelque chose", y_h:"À vous. Signez-lui quel
  t1:"Vous signez d’abord un consentement écrit, et vous pouvez vous retirer à tout moment.", t2:"Aucune vidéo n’est gardée. Seulement la position de points.", t3:"Votre nom n’apparaît jamais dans les données.", t4:"L’outil est gratuit, et les enregistrements aussi, pour tout usage non commercial.",
  f_w:"Les mots que vous avez marqués", f_n:"Nom", f_e:"E-mail", f_r:"Vous êtes", o1:"Une personne sourde ou malentendante qui signe", o2:"Interprète ou enseignant", o3:"Une association ou une école", o4:"Chercheur ou développeur", o5:"Une autre personne qui veut aider",
  f_m:"Ce que vous voulez ajouter (facultatif)", f_b:"Écrire l’e-mail", f_f:"Votre messagerie s’ouvre avec le message prêt. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer.",
- z1:"Composé en Markazi Text et Alexandria, des caractères qui dessinent ensemble l’arabe et le latin. La figure gravée n’est pas une vraie personne : c’est un modèle 3D fait avec les ressources libres de MakeHuman, et les mouvements sont les miens.",
+ z1:"Composé en Markazi Text et Alexandria, des caractères qui dessinent ensemble l’arabe et le latin. La figure gravée n’est pas une vraie personne : c’est un modèle 3D fait avec les ressources libres de MakeHuman, et les mouvements et la voix sont les miens.",
  z2:"Suivi des mains par Google MediaPipe. Code sous AGPL-3.0. Enregistrements, article et pages sous CC BY-NC-SA 4.0.",
  alt1:"Figure gravée signant asslema : la main quitte le front et s’ouvre en un salut.", alt2:"Figure gravée signant labes : un petit mouvement des doigts à côté de l’épaule.", alt3:"Figure gravée signant el hamdoulillah : une main ouverte devant le visage.", alt4:"Les points suivis, en 3D. Faites glisser ou utilisez les flèches pour les tourner.", alt5:"Les 9 990 nombres d’un enregistrement, dessinés en 30 lignes de 333 cases."},
 ar: {n0:"جرّبه", h_b:"أشِر إليه", y_h:"دورك. أشِر إليه بشيء.",
@@ -107,7 +107,7 @@ ar: {n0:"جرّبه", h_b:"أشِر إليه", y_h:"دورك. أشِر إليه 
  t1:"توقّع أوّلًا موافقة كتابيّة، ويمكنك الانسحاب في أيّ وقت.", t2:"لا يُحفظ أيّ فيديو، بل مواضع النقاط فقط.", t3:"لا يظهر اسمك أبدًا في البيانات.", t4:"الأداة مجّانيّة، وكذلك التسجيلات، لكلّ استعمال غير تجاري.",
  f_w:"الكلمات التي علّمتها", f_n:"الاسم", f_e:"البريد الإلكتروني", f_r:"أنت", o1:"أصمّ أو ضعيف السمع وتستعمل الإشارة", o2:"مترجم أو معلّم", o3:"جمعيّة أو مدرسة", o4:"باحث أو مطوّر", o5:"شخص آخر يريد المساعدة",
  f_m:"ما تودّ إضافته (اختياري)", f_b:"اكتب الرسالة", f_f:"سيُفتح تطبيق البريد لديك والرسالة جاهزة. لا يُرسَل شيء قبل أن تضغط على إرسال.",
- z1:"نُضّد بخطّي مركزي وAlexandria، وهما خطّان يرسمان العربيّة واللاتينيّة معًا. الشخص المحفور ليس حقيقيًّا: إنّه نموذج ثلاثي الأبعاد من موارد MakeHuman الحرّة، والحركات حركاتي أنا.",
+ z1:"نُضّد بخطّي مركزي وAlexandria، وهما خطّان يرسمان العربيّة واللاتينيّة معًا. الشخص المحفور ليس حقيقيًّا: إنّه نموذج ثلاثي الأبعاد من موارد MakeHuman الحرّة، والحركات والصوت لي أنا.",
  z2:"تتبّع اليدين بواسطة Google MediaPipe. الشيفرة برخصة AGPL-3.0. التسجيلات والورقة والصفحات برخصة CC BY-NC-SA 4.0.",
  alt1:"شخص محفور يؤدّي إشارة عسلامة: تغادر اليد الجبين وتنفتح في تلويحة.", alt2:"شخص محفور يؤدّي إشارة لاباس: حركة صغيرة للأصابع بجانب الكتف.", alt3:"شخص محفور يؤدّي إشارة الحمد لله: يد مفتوحة أمام الوجه.", alt4:"النقاط المتتبَّعة بأبعاد ثلاثة. اسحبها أو استعمل الأسهم لتدويرها.", alt5:"الأرقام الـ9990 لتسجيل واحد، مرسومة في 30 سطرًا من 333 خانة."}
 };

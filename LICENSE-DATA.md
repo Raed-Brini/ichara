@@ -7,7 +7,7 @@ The following are licensed under the
 
 - the dataset in `dataset/` (landmark recordings),
 - the paper in `paper/` (text, tables and figures),
-- the website text, images and renders in `docs/` and `site_build/`.
+- the website text, images, voice recordings and renders in `docs/` and `site_build/`.
 
 Full legal text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
 
