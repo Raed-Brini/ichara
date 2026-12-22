@@ -21,6 +21,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .skip:focus{top:8px}
 .fine{font-size:15px;line-height:1.55;color:var(--soft)}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 24px;background:var(--ink);color:var(--white);border:var(--hair);text-decoration:none;font-weight:500;cursor:pointer}
+::selection{background:var(--young);color:var(--ink)}
+.raed ::selection,.tray ::selection,[aria-pressed=true]::selection,[aria-pressed=true] ::selection{background:var(--ink);color:var(--young)}
 .btn:hover{background:var(--young);color:var(--ink)}
 .btn:active{background:var(--olive);color:var(--white)}
 .btn.line{background:none;color:var(--ink)} .btn.line:hover{background:var(--young)}
@@ -178,7 +180,7 @@ section.blank,.sees,.res{padding:var(--sec) var(--gut)}
 .pick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 30px}
 .pick button{background:none;border:0;padding:4px 0;min-height:52px;font:600 38px/1.1 var(--word);color:#6B715A;cursor:pointer}
 .pick button:hover{color:var(--ink)}
-.pick button[aria-pressed=true]{color:var(--ink);background:linear-gradient(var(--pom),var(--pom)) bottom/100% 4px no-repeat}
+.pick button[aria-pressed=true]{color:var(--ink);background:linear-gradient(var(--young),var(--young)) bottom/100% 4px no-repeat}
 #skel{display:block;width:100%;height:clamp(300px,30vw,440px);cursor:grab;touch-action:pan-y}
 #skel:active{cursor:grabbing}
 .blocks{display:flex;font-size:14px;line-height:1.25;margin-bottom:8px}

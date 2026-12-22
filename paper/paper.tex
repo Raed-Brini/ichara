@@ -1,45 +1,78 @@
 \PassOptionsToPackage{hyphens}{url}
-\documentclass[11pt]{article}
+\documentclass[10pt]{article}
 \usepackage{url}
-\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[a4paper,top=2.5cm,bottom=2.4cm,left=2.3cm,right=2.3cm,headsep=16pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
+\usepackage{XCharter}
+\usepackage{amsmath}
+\usepackage[xcharter]{newtxmath}
+\usepackage{bm}
+\linespread{1.07}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{multirow}
-\usepackage{xcolor}
-\usepackage{amsmath}
+\usepackage[table]{xcolor}
+
 \usepackage{enumitem}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
-\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[font=small,labelfont={bf,color=accent}]{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
-\definecolor{accent}{HTML}{B4501F}
-\definecolor{ink}{HTML}{1F1A17}
-\definecolor{sand}{HTML}{EFE1D2}
-\definecolor{orange}{HTML}{D9622B}
-\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+% the website's palette
+\definecolor{accent}{HTML}{59661F}
+\definecolor{young}{HTML}{C9D66B}
+\definecolor{ink}{HTML}{1B1F14}
+\definecolor{leaf}{HTML}{F1F2EA}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{accent}{\thesection}}{.6em}{}
+\titlespacing*{\paragraph}{0pt}{9pt plus 2pt minus 1pt}{.8em}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{6pt}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
-\setlist{itemsep=2pt,topsep=4pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlist[itemize]{label=\textcolor{accent}{\rule[.25ex]{.9ex}{.9ex}}}
+\setlength{\heavyrulewidth}{1pt}\setlength{\lightrulewidth}{.4pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.4pt}
+\fancyhead[L]{\small Recognising Tunisian Sign Language from Webcam Landmarks}
+\fancyhead[R]{\small Raed Brini}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
 \setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{3em}
 \input{numbers}
 \newcommand{\LST}{LST}
 
-\title{\vspace{-1.2cm}\textbf{Recognising Tunisian Sign Language\\
-from Webcam Landmarks:\\
-a Real-Time Pipeline and a Leakage-Aware Evaluation}}
-\author{Raed Brini\\[2pt]\small Tunis, Tunisia}
-\date{\small December 2026}
+\hypersetup{pdftitle={Recognising Tunisian Sign Language from Webcam Landmarks},pdfauthor={Raed Brini}}
 
 \begin{document}
-\maketitle
+\thispagestyle{first}
+{\raggedright
+\textcolor{young}{\rule{\linewidth}{7pt}}\par\vspace{14pt}
+{\fontsize{25}{28}\selectfont\bfseries Recognising Tunisian Sign Language\\ from Webcam Landmarks\par}
+\vspace{7pt}
+{\Large A Real-Time Pipeline and a Leakage-Aware Evaluation\par}
+\vspace{13pt}
+{\bfseries Raed Brini}\quad Tunis, Tunisia\quad December 2026\par
+\vspace{2pt}
+{\small Live demo: \url{https://raed-brini.github.io/ichara/}\quad Code and data: \url{https://github.com/Raed-Brini/ichara}\par}}
+\vspace{12pt}
 
-\begin{abstract}\noindent
+{\centering
+\includegraphics[width=\linewidth]{figures/teaser.jpg}
+\captionof{figure}{Five moments (frames 8, 17, 21, 23 and 27 of 30) from one real recording of the sign \emph{Asslema} (``hello''): the hand
+leaves the forehead and opens into a wave. The recorded landmarks pose a 3D human in Blender, rendered here as an engraving; the 21
+hand points are drawn in red. The figure is used only for visualisation and for explaining the system to non-specialists, and is shown
+mirrored, as the recorder sees the signer. No video is stored: only the landmark coordinates.}
+\label{fig:teaser}
+\par}
+\vspace{10pt}
+
+\begin{tcolorbox}[enhanced,sharp corners,boxrule=0pt,frame hidden,colback=leaf,borderline west={3pt}{0pt}{young},left=14pt,right=12pt,top=10pt,bottom=10pt]
+{\large\bfseries Abstract}\par\vspace{4pt}
 Tunisian Sign Language (\LST) has almost no public data or software, which leaves Deaf Tunisians outside the
 progress made for a handful of large sign languages. I present an end-to-end system that recognises isolated
 \LST{} signs from an ordinary webcam and speaks them aloud, together with the pilot dataset and the evaluation
@@ -58,20 +91,10 @@ system safe. A data audit finds that \NoHandFrames{} of frames have no tracked h
 \WeakN{} recordings in which the hand is almost never tracked account for \WeakShare{} of the errors: accuracy is
 \WeakAcc{} on them and \RestAcc{} on the other \RestN{}. I release the code and recording tool so the dataset
 can grow with the Deaf community, which is the real bottleneck.
-\end{abstract}
-
-\noindent\textbf{Keywords:} Tunisian Sign Language, low-resource sign language recognition, pose landmarks,
-recurrent networks, evaluation methodology, data leakage, calibration.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=.86\linewidth]{figures/teaser.jpg}
-\caption{One real recording of the sign \emph{Asslema} (``hello''), the 30 frames that the model reads.
-\textbf{Left:} the tracked hand landmarks drawn as a long exposure; earlier frames fade, fingertip paths are traced.
-\textbf{Right:} the same recording retargeted onto a 3D human in Blender, used only for visualisation and
-for explaining the system to non-specialists, and shown mirrored, as the recorder sees the signer. No video is stored: only the landmark coordinates.}
-\label{fig:teaser}
-\end{figure}
+\par\vspace{7pt}
+{\small\textbf{Keywords:} Tunisian Sign Language, low-resource sign language recognition, pose landmarks,
+recurrent networks, evaluation methodology, data leakage, calibration.}
+\end{tcolorbox}
 
 \section{Introduction}
 Sign languages are complete natural languages with their own vocabulary and grammar, not gestural versions of the
@@ -124,9 +147,9 @@ models so that others can judge their limits; I follow their spirit in Sections~
 \section{System}\label{sec:system}
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[node distance=4mm and 4mm,
-  box/.style={draw=ink,rounded corners=2pt,fill=sand,minimum height=9mm,align=center,font=\small,inner sep=3pt},
-  hl/.style={box,fill=orange!85,text=white,draw=orange!85},
+\begin{tikzpicture}[node distance=5mm and 5mm,
+  box/.style={draw=ink,line width=.5pt,fill=leaf,minimum height=11mm,align=center,font=\small,inner sep=5pt},
+  hl/.style={box,fill=young},
   arr/.style={-{Stealth[length=2mm]},thick,ink}]
 \node[box] (cam) {Webcam};
 \node[box,right=of cam] (mp) {MediaPipe\\[-1pt]Holistic};
@@ -174,7 +197,7 @@ session and sign are confounded; Section~\ref{sec:protocol} explains how the eva
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.95\linewidth]{figures/dataset.pdf}
+\includegraphics[width=\linewidth]{figures/dataset.pdf}
 \caption{Dataset composition. \textbf{Left:} sequences per session, coloured by sign; each session holds one sign.
 \textbf{Right:} fraction of frames in which each of MediaPipe's two hand slots is tracked; the signs are almost
 entirely one-handed in this data.}
@@ -200,16 +223,16 @@ Face anchors & 24 & 8 points $\times$ 3: nose tip, chin, two points per eyebrow,
 Upper body & 15 & 5 points $\times$ 3: nose, both shoulders, both elbows \\
 Velocity & 165 & frame-to-frame change of the 165 coordinates above \\
 \midrule
-Total & 333 & \\
+\rowcolor{young!55}\textbf{Total} & \textbf{333} & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Body-relative normalisation.} Raw coordinates change when the signer moves in the image or sits
-further away, although the sign does not. Every landmark $\mathbf p$ is therefore expressed relative to the
-shoulders $\mathbf s_L,\mathbf s_R$:
+further away, although the sign does not. Every landmark $\bm p$ is therefore expressed relative to the
+shoulders $\bm s_L,\bm s_R$:
 \begin{equation}
-\mathbf p' = \frac{\mathbf p - \tfrac12(\mathbf s_L+\mathbf s_R)}{\lVert \mathbf s_L - \mathbf s_R\rVert},
+\bm p' = \frac{\bm p - \tfrac12(\bm s_L+\bm s_R)}{\lVert \bm s_L - \bm s_R\rVert},
 \end{equation}
 so all values are in ``shoulder units''. If the shoulders are not visible the nose is used as anchor with a
 default scale; if nothing is visible the last valid anchor and scale are reused; and a minimum shoulder
@@ -221,7 +244,7 @@ the value is held rather than observed. This matters in practice: in this datase
 have no tracked hand, and \SeqHandless{} of sequences contain at least one such frame (Section~\ref{sec:audit}).
 
 \paragraph{Velocity.} Position says where the hand is, not how it moves. For each frame,
-$\mathbf v_t = \mathbf x_t - \mathbf x_{t-1}$ with $\mathbf v_1=\mathbf 0$ is appended. The face is kept to eight
+$\bm v_t = \bm x_t - \bm x_{t-1}$ with $\bm v_1=\bm 0$ is appended. The face is kept to eight
 anchors rather than all 468 points so that it can locate the hands relative to the face without drowning them.
 
 \section{Model and training}
@@ -277,7 +300,7 @@ Majority class & \MajBal & \MajAcc & \MajFone \\
 Logistic regression on temporal summaries & \LogRegBal & \LogRegAcc & \LogRegFone \\
 \midrule
 GRU, no augmentation & \NoAugBal{} $\pm$ \NoAugBalSd & -- & -- \\
-\textbf{GRU, full model} & \textbf{\FullBal{}} $\pm$ \FullBalSd & \FullAcc{} $\pm$ \FullAccSd & \FullFone{} $\pm$ \FullFoneSd \\
+\rowcolor{young!55}\textbf{GRU, full model} & \textbf{\FullBal{}} $\pm$ \FullBalSd & \FullAcc{} $\pm$ \FullAccSd & \FullFone{} $\pm$ \FullFoneSd \\
 \bottomrule
 \end{tabular}
 \end{table}
