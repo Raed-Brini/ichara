@@ -139,7 +139,7 @@ onLang.push(pages);
     S = { h: d.h.map(h => h.map(fr => fr.map(p => conv(p, (p[2] - fr[0][2]) * .8)))), p: d.p.map(fr => fr.map(p => conv(p, .35))), f: d.f.map(fr => fr.map(p => conv(p, .35))) };
     S.on = d.h.map((_, s) => Array.from({ length: 30 }, (_, i) => flag(i, s))); S.h[0].forEach(x => all.push(...x)); S.f.forEach(x => all.push(...x)); S.p.forEach(x => all.push(...x.slice(1)));
     const lo = [0, 1].map(i => Math.min(...all.map(p => p[i]))), hi = [0, 1].map(i => Math.max(...all.map(p => p[i])));
-    S.c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, .17]; S.r = [(hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2];
+    S.c = [0, (lo[1] + hi[1]) / 2, .17]; S.r = [Math.max(-lo[0], hi[0]), (hi[1] - lo[1]) / 2];      // the shoulders' middle is 0, so the body stands in the centre
     $$('.pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k))); if (near) warm(); paint();
   }
   function paint() {
