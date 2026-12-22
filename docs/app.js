@@ -116,12 +116,12 @@ onLang.push(pages);
   let key = 'asslema', f = 25, MW = 0, MH = 0, W = 0, H = 0, yaw = -.22, pitch = .08, S;
   /* first panel: the engraved figure at the same moment */
   const fc = $('#seenfig'), fg = fc.getContext('2d'), shots = {}; let FW = 0, FH = 0, near = false;
-  const shot = (k, i) => { const id = k + i; if (!shots[id]) { const im = shots[id] = new Image(); im.onload = () => { if (k === key) figure(); }; im.src = `media/${k}/${String(i).padStart(2, '0')}.webp`; } return shots[id]; };
+  const shot = (k, i) => { const id = k + i; if (!shots[id]) { const im = shots[id] = new Image(), src = `media/${k}/${String(i).padStart(2, '0')}.webp`; let left = 6; im.onload = () => { if (k === key) figure(); }; im.onerror = () => { if (left--) setTimeout(() => { im.src = src; }, 700 * (6 - left)); }; im.src = src; } return shots[id]; };
   function figure() {
-    if (!FW || !near) return; const im = shot(key, f); if (!im.naturalWidth) return;
+    if (!FW || !near) return; let im = shot(key, f); for (let d = 1; d < 30 && !im.naturalWidth; d++) im = [f - d, f + d].map(i => shots[key + i]).find(x => x && x.naturalWidth) || im; if (!im.naturalWidth) return;
     const J = JOINTS[key], s = Math.min(FW / J.w, FH / J.h); fg.clearRect(0, 0, FW, FH); fg.drawImage(im, (FW - J.w * s) / 2, FH - J.h * s, J.w * s, J.h * s);
   }
-  const warm = () => { for (let i = 0; i < 30; i++) shot(key, i); };
+  const warm = () => { const k = key, im = shot(k, f), all = () => { for (let i = 0; i < 30; i++) shot(k, i); }; im.naturalWidth ? all() : im.addEventListener('load', all, { once: true }); };      // the one on screen first
   /* third panel: a few of the numbers, in words */
   const num = (v, d = 1) => { const n = Math.abs(v) < .5 / 10 ** d ? 0 : v; return n.toLocaleString(lang === 'fr' ? 'fr' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d }); };
   function read() {
