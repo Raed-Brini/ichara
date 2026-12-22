@@ -1,13 +1,13 @@
 # Ichara · إشارة — Tunisian Sign Language recognition
 
 **Ichara** teaches an ordinary webcam to read Tunisian Sign Language (LST) and speak it aloud.
-It is also the start of the first open dataset of Tunisian signs, to be built together with the Deaf community.
+It knows three signs so far. The rest of the dictionary is blank, and looking for Deaf signers to write it.
 
-**Website:** https://raed-brini.github.io/ichara/ (English, French, Arabic)
+**Website:** https://raed-brini.github.io/ichara/ (English, French, Arabic). You can sign to the model there with your own webcam: it runs in your browser and no picture leaves your device.
 
-![A 3D person signing "Asslema" (hello), posed from a real recording](docs/media/person_asslema.webp)
+![The website: an engraved figure signing asslema, hello, in front of the word in Arabic](docs/thumb.jpg)
 
-*A real recording of the sign "Asslema" (hello), retargeted onto a 3D person in Blender. Only the landmark numbers are stored, never video.*
+*The figure is a 3D model posed from a real recording and printed as an engraving. Only landmark numbers are stored, never video.*
 
 ## How it works
 
@@ -17,7 +17,7 @@ Webcam → MediaPipe Holistic → 333 numbers per frame → 30-frame window → 
 
 Each frame becomes 333 numbers: both hands (21 points each), 8 face anchors, shoulders and elbows,
 all measured from the middle of the shoulders and divided by shoulder width, plus tracking flags and
-frame-to-frame velocity. A small two-layer GRU reads one second (30 frames) and picks the sign.
+frame-to-frame velocity. A small two-layer GRU reads 30 frames and picks the sign.
 
 ## Repository
 
@@ -31,8 +31,9 @@ frame-to-frame velocity. A small two-layer GRU reads one second (30 frames) and 
 | `verify_dataset.py` | Replays any recording as a moving skeleton to check its quality |
 | `first test.py` | The first, rule-based prototype |
 | `dataset/` | 119 recordings of 3 signs (landmark numbers only, no video) |
-| `docs/` | The website (served by GitHub Pages) |
-| `site_build/` | Scripts that build the website and render the Blender visuals |
+| `docs/` | The website, plain HTML, CSS and JavaScript (edit it directly; GitHub Pages serves it). `docs/try.js` is the browser version of the model |
+| `site_build/` | Scripts for the Blender figures (`human.py`, `plate.py`, `plates_all.py`), the browser model (`train_demo.py`), and the earlier version of the site |
+| `paper/` | The research paper and its experiments |
 
 ## Run it
 
@@ -55,7 +56,7 @@ use the form on the website.
 
 ## Licence
 
-- **Code** (all `.py` and `.sh` files): [GNU AGPL-3.0](LICENSE). Anyone who reuses or modifies it, including inside a website or app, must keep the copyright notice and publish their full source under the same licence.
+- **Code** (all `.py`, `.js` and `.sh` files): [GNU AGPL-3.0](LICENSE). Anyone who reuses or modifies it, including inside a website or app, must keep the copyright notice and publish their full source under the same licence.
 - **Dataset, paper and website content**: [CC BY-NC-SA 4.0](LICENSE-DATA.md). Credit required, no commercial use, adaptations under the same terms.
 
 Copyright © 2026 Raed Brini.

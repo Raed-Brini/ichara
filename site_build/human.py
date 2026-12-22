@@ -66,6 +66,12 @@ sc.render.resolution_x = int(E('W', 960)); sc.render.resolution_y = int(E('H', 1
 
 bm = HumanService.create_human(macro_detail_dict={"gender": 1.0, "age": E('AGE', 0.42), "muscle": 0.62, "weight": 0.48,
     "height": 0.55, "proportions": 0.7, "race": {"african": 0.22, "asian": 0.03, "caucasian": 0.75}})
+if os.environ.get('NEUTRAL'):      # relax the resting frown of the base mesh; still a neutral face
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    import bl_ext.user_default.mpfb as _m
+    TD = os.path.join(os.path.dirname(_m.__file__), 'data', 'targets')
+    for f, wt in (('eyebrows/eyebrows-angle-up', E('BANG', 0.8)), ('eyebrows/eyebrows-trans-up', 0.35), ('mouth/mouth-angles-up', 0.35)):
+        TargetService.load_target(bm, os.path.join(TD, f + '.target.gz'), weight=wt)
 rig = HumanService.add_builtin_rig(bm, "game_engine")
 
 def find(pattern):
@@ -84,7 +90,7 @@ if ASSETS:
         try: HumanService.set_character_skin(sk, bm, skin_type="ENHANCED_SSS"); LOADED.append(os.path.basename(sk))
         except Exception as e: print('SKIN FAIL', e)
     try_asset(os.environ.get('EYES', 'brown.mhclo') if False else '*high-poly*.mhclo', 'Eyes', 0)
-    try_asset('*eyebrow001*.mhclo', 'Eyebrows', 0)
+    try_asset(os.environ.get('BROW', 'eyebrow001.mhclo'), 'Eyebrows', 0)
     try_asset('*eyelashes01*.mhclo', 'Eyelashes', 0)
     try_asset(os.environ.get('HAIR', '*short02*.mhclo'), 'Hair', 0)
     try_asset(os.environ.get('CLOTH', '*male_casualsuit04*.mhclo'), 'Clothes', 1)
@@ -197,14 +203,21 @@ def pose_arm(side, J, t, elbow_hint):
     if v.length < 1e-4: v = Vector((0, 0.3, -1))
     v.normalize()
     Eb = S + u * x + v * hgt
-    fwd = Vector((0, -1, 0))
-    aim('upperarm_' + s, Eb - S, fwd, REST_A['upperarm_' + s].col[2])
-    aim('lowerarm_' + s, Wt - Eb, fwd, REST_A['lowerarm_' + s].col[2])
+    # swing-only arms: the upper arm swings from rest, the forearm follows it and only bends (no artificial twist)
+    ru, rf = REST_A['upperarm_' + s], REST_A['lowerarm_' + s]
+    Qu = ru.col[1].rotation_difference(Eb - S)
+    Qf = (Qu @ rf.col[1]).rotation_difference(Wt - Eb) @ Qu
     # hand: full orientation from the palm
     ydat = Vector(J[9]) - Vector(J[0]); xdat = Vector(J[5]) - Vector(J[17])
     ydat = Vector((ydat.x * K, ydat.y * K, ydat.z * K)); xdat = Vector((xdat.x * K, xdat.y * K, xdat.z * K))
     y0, x0 = palm_rest(side)
     F0 = frame(y0, x0); F1 = frame(ydat, xdat); Rh = F1 @ F0.transposed()
+    # share the wrist twist: turn the forearm half-way towards the hand about its own axis, as radius and ulna do
+    ax = (Wt - Eb).normalized(); rel = Rh.to_quaternion() @ Qf.inverted()
+    tw = 2 * math.atan2(Vector((rel.x, rel.y, rel.z)).dot(ax), rel.w)
+    tw = (tw + math.pi) % (2 * math.pi) - math.pi
+    Qf = Quaternion(ax, tw * E('TWIST', 0.5)) @ Qf
+    set_bone('upperarm_' + s, Qu.to_matrix() @ ru); set_bone('lowerarm_' + s, Qf.to_matrix() @ rf)
     set_bone('hand_' + s, Rh @ REST_A['hand_' + s])
     nrm_rest = F0.col[2]; nrm_dat = F1.col[2]
     for fin, idx in FINGERS.items():
@@ -369,6 +382,41 @@ if MODE == 'still':
     for k in range(10, -1, -1): pose_all(max(0, u - k * 0.35)); overlay()
     aim_cam(E('AZ', -6)); render_pair('')
     if os.environ.get('SAVEBLEND'): bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'scene.blend'))
+elif MODE in ('cut', 'cut1'):
+    # cut-outs for the light "dictionary" site: transparent film, daylight, fixed camera, joints exported as 2D
+    from bpy_extras.object_utils import world_to_camera_view
+    for ob in list(ENV.objects):
+        if ob.type == 'MESH': bpy.data.objects.remove(ob)
+    bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (0.90, 0.95, 1.0, 1); bg.inputs[1].default_value = E('AMB', 0.55)
+    L = {o.name: o for o in ENV.objects}
+    L['key'].data.energy = E('KEY', 120); L['key'].data.color = (1.0, 0.95, 0.88); L['key'].data.size = 1.8
+    L['fill'].data.energy = E('FILL', 14); L['fill'].data.color = (0.93, 0.97, 1.0)
+    for n in ('rimR', 'rimL'): L[n].data.energy = E('RIMC', 45); L[n].data.color = (1.0, 0.97, 0.92)
+    cam_d.dof.use_dof = False; aim_cam(0)
+    sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'
+    sc.cycles.samples = int(E('SAMPLES', 96)); OVL.hide_render = True
+    DEPTH = bpy.data.materials.new('depth'); DEPTH.use_nodes = True; nt = DEPTH.node_tree; nt.nodes.clear()
+    cdn = nt.nodes.new('ShaderNodeCameraData'); mr = nt.nodes.new('ShaderNodeMapRange'); emi = nt.nodes.new('ShaderNodeEmission'); mo = nt.nodes.new('ShaderNodeOutputMaterial')
+    mr.inputs['From Min'].default_value = DIST - 0.75; mr.inputs['From Max'].default_value = DIST + 0.45
+    nt.links.new(cdn.outputs['View Distance'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], emi.inputs['Color']); nt.links.new(emi.outputs[0], mo.inputs[0])
+    out = []
+    todo = [int(round(FRAC * 29))] if MODE == 'cut1' else range(30)
+    for i in todo:
+        pose_all(float(i)); bpy.context.view_layer.update()
+        fr = {}
+        for sd in ACTIVE:
+            pts = joint_points(sd)
+            fr[sd] = [[round(c, 4) for c in (lambda v: (v.x, 1 - v.y))(world_to_camera_view(sc, cam, pts[j]))] for j in range(21)]
+        out.append(fr)
+        sc.render.filepath = os.path.join(OUT, f'{i:02d}.png'); bpy.ops.render.render(write_still=True)
+        # depth pass (flat emission by camera distance) so overlaps can be outlined
+        vl = bpy.context.view_layer; keep = (sc.cycles.samples, sc.view_settings.view_transform, sc.view_settings.look)
+        vl.material_override = DEPTH; sc.cycles.samples = 4; sc.cycles.use_denoising = False
+        sc.view_settings.look = 'None'; sc.view_settings.view_transform = 'Raw'
+        sc.render.filepath = os.path.join(OUT, f'd{i:02d}.png'); bpy.ops.render.render(write_still=True)
+        vl.material_override = None; sc.cycles.samples = keep[0]; sc.cycles.use_denoising = True
+        sc.view_settings.view_transform = keep[1]; sc.view_settings.look = keep[2]
+    json.dump(out, open(os.path.join(OUT, 'joints.json'), 'w'))
 elif MODE == 'portrait':
     # long exposure: ghosts of earlier poses + the whole path of every fingertip, final pose sharp
     aim_cam(E('AZ', -5))
