@@ -133,23 +133,29 @@
   <div class="intro wideh">
     <h2 data-t="c_h">What the computer sees instead of you</h2>
     <div>
-      <p data-t="c_p">The camera picture is never saved. Thirty times per recording, Ichara notes where the hands, face, shoulders and elbows are, measured from the middle of the shoulders, and how fast they are moving. That makes 333 numbers per frame.</p>
-      <p data-t="c_p2">Below is one whole recording. Each row is a frame and each column is a number. The calm stripes in the hand columns are moments when the camera lost the hand and kept its last position.</p>
+      <p data-t="c_p">The computer doesn't understand a picture of you. So Ichara keeps only a few dots, on your hands, face, shoulders and elbows, and writes down where each one is. The picture itself is never saved.</p>
+      <p data-t="c_p2">Choose a word and press Play. The three panels always show the same moment.</p>
     </div>
   </div>
   <div class="bench">
     <div class="pick" role="group" aria-label="Sign" data-ta="sgn">
       <button type="button" data-s="asslema" aria-pressed="true"><span lang="ar">عسلامة</span></button><button type="button" data-s="cava" aria-pressed="false"><span lang="ar">لاباس</span></button><button type="button" data-s="hamdoullah" aria-pressed="false"><span lang="ar">الحمد لله</span></button>
     </div>
-    <div class="skel">
-      <canvas id="skel" tabindex="0" role="img" aria-label="The tracked points in 3D. Drag, or use the arrow keys, to turn them." data-ta="alt4"></canvas>
-      <p class="fine" data-t="c_d">Drag the points to walk around them. A pale hand is one the camera had lost.</p>
+    <div class="three">
+      <div class="pane"><h3 data-t="s1">You make a sign</h3><canvas id="seenfig" role="img" aria-label="The engraved figure at this moment of the sign." data-ta="alt6"></canvas></div>
+      <div class="pane"><h3 data-t="s2">It keeps only the dots</h3><canvas id="skel" tabindex="0" role="img" aria-label="The tracked points in 3D. Drag, or use the arrow keys, to turn them." data-ta="alt4"></canvas></div>
+      <div class="pane"><h3 data-t="s3">It reads the dots as numbers</h3><dl id="read"></dl><p class="fine" data-t="c_u">A distance of 1 is the width of your shoulders. Heights start at the shoulders.</p></div>
     </div>
-    <div class="sheet">
-      <div class="blocks" dir="ltr" aria-hidden="true"><span style="flex:66" data-t="m1">Hand A</span><span style="flex:63" data-t="m2">Hand B</span><span style="flex:39" data-t="m3">Face, body</span><span style="flex:165" data-t="m4">Movement of all of these</span></div>
+    <div class="turn" id="matturn"></div>
+    <p class="so" data-t="c_so">A sign is 30 of these moments in a row. The model learns how the numbers change from the first to the last, and that is how it guesses the word.</p>
+    <details class="all">
+      <summary data-t="c_all">For the curious: every number in this recording</summary>
+      <p data-t="c_a1">There are 333 numbers for each moment. In this picture every tiny box is one number. Read it from top to bottom: each row is one moment, and the red frame is the one shown above.</p>
+      <ul class="key"><li><i style="background:#7A8A28"></i><span data-t="k1">Below zero</span></li><li><i style="background:#FAFAF3"></i><span data-t="k2">Close to zero</span></li><li><i style="background:#1B1F14"></i><span data-t="k3">Above zero</span></li></ul>
+      <div class="blocks" dir="ltr" aria-hidden="true"><span style="flex:66" data-t="m1">One hand</span><span style="flex:63" data-t="m2">Other hand</span><span style="flex:39" data-t="m3">Face, body</span><span style="flex:165" data-t="m4">How far each dot just moved</span></div>
       <canvas id="mat" role="img" aria-label="The 9,990 numbers of one recording, drawn as 30 rows of 333 cells." data-ta="alt5"></canvas>
-      <div class="turn" id="matturn"></div>
-    </div>
+      <p class="fine" data-t="c_a2">The black bar on the far left means a hand is in view. Where it stops, the camera had lost the hand, and the last known position is repeated. The dots above show only the hand that signs.</p>
+    </details>
   </div>
 </section>
 

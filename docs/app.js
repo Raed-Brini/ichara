@@ -113,19 +113,37 @@ onLang.push(pages);
 {
   const mc = $('#mat'), mg = mc.getContext('2d'), sc = $('#skel'), sg = sc.getContext('2d'), off = document.createElement('canvas'), og = off.getContext('2d');
   off.width = 333; off.height = 30;
-  let key = 'asslema', f = 14, MW = 0, MH = 0, W = 0, H = 0, yaw = -.5, pitch = .12, S;
+  let key = 'asslema', f = 25, MW = 0, MH = 0, W = 0, H = 0, yaw = -.22, pitch = .08, S;
+  /* first panel: the engraved figure at the same moment */
+  const fc = $('#seenfig'), fg = fc.getContext('2d'), shots = {}; let FW = 0, FH = 0, near = false;
+  const shot = (k, i) => { const id = k + i; if (!shots[id]) { const im = shots[id] = new Image(); im.onload = () => { if (k === key) figure(); }; im.src = `media/${k}/${String(i).padStart(2, '0')}.webp`; } return shots[id]; };
+  function figure() {
+    if (!FW || !near) return; const im = shot(key, f); if (!im.naturalWidth) return;
+    const J = JOINTS[key], s = Math.min(FW / J.w, FH / J.h); fg.clearRect(0, 0, FW, FH); fg.drawImage(im, (FW - J.w * s) / 2, FH - J.h * s, J.w * s, J.h * s);
+  }
+  const warm = () => { for (let i = 0; i < 30; i++) shot(key, i); };
+  /* third panel: a few of the numbers, in words */
+  const num = (v, d = 1) => { const n = Math.abs(v) < .5 / 10 ** d ? 0 : v; return n.toLocaleString(lang === 'fr' ? 'fr' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  function read() {
+    if (!S) return; const h = SIGNS[key].h[0], on = S.on[0][f], x = Math.abs(h[f][9][0]), y = -h[f][9][1], face = SIGNS[key].f[f].map(p => -p[1]), top = Math.max(...face), chin = Math.min(...face);
+    const v = f ? Math.hypot(h[f][9][0] - h[f - 1][9][0], h[f][9][1] - h[f - 1][9][1]) : 0, lv = y > top + .2 ? 0 : y > chin ? 1 : y > .12 ? 2 : y > -.35 ? 3 : 4;
+    const rows = !S.on[0].slice(0, f + 1).includes(true) ? [[ui('yet'), ''], ['–', ''], ['–', ''], ['–', '']] : on ? [[ui('yes'), ''], [ui('hi')[lv], num(y)], [ui('si')[x > .45 ? 1 : 0], num(x)], [ui('mo')[v < .03 ? 0 : v < .1 ? 1 : 2], num(v, 2)]] : [[ui('no'), ''], [ui('same'), num(y)], [ui('same'), num(x)], [ui('unk'), '']];
+    const dl = $('#read'); dl.classList.toggle('off', !on); dl.textContent = '';
+    rows.forEach(([w, n], i) => { const d = document.createElement('div'), q = document.createElement('dt'), r = document.createElement('dd'), b = document.createElement('b'); q.textContent = ui('rd')[i]; r.textContent = w; b.textContent = n; b.dir = 'ltr'; d.append(q, r, b); dl.append(d); });
+  }
   function pick(k) {
     key = k; const b = atob(MATRIX[k]), im = og.createImageData(333, 30);
     for (let i = 0; i < 9990; i++) { const v = (b.charCodeAt(i) - 128) / 127, a = Math.pow(Math.min(1, Math.abs(v)), .7); im.data.set(v >= 0 ? [27, 31, 20] : [122, 138, 40], i * 4); im.data[i * 4 + 3] = Math.round(a * 255); }
     og.putImageData(im, 0, 0);
     S = null; const flag = (i, s) => b.charCodeAt(i * 333 + s) > 200; const d = SIGNS[k], all = []; const conv = (p, z) => [p[0], -p[1], z];
     S = { h: d.h.map(h => h.map(fr => fr.map(p => conv(p, (p[2] - fr[0][2]) * .8)))), p: d.p.map(fr => fr.map(p => conv(p, .35))), f: d.f.map(fr => fr.map(p => conv(p, .35))) };
-    S.on = d.h.map((_, s) => Array.from({ length: 30 }, (_, i) => flag(i, s))); S.h.forEach(h => h.forEach(x => all.push(...x))); S.f.forEach(x => all.push(...x)); S.p.forEach(x => all.push(...x.slice(1)));
+    S.on = d.h.map((_, s) => Array.from({ length: 30 }, (_, i) => flag(i, s))); S.h[0].forEach(x => all.push(...x)); S.f.forEach(x => all.push(...x)); S.p.forEach(x => all.push(...x.slice(1)));
     const lo = [0, 1].map(i => Math.min(...all.map(p => p[i]))), hi = [0, 1].map(i => Math.max(...all.map(p => p[i])));
     S.c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, .17]; S.r = [(hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2];
-    $$('.pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k))); paint();
+    $$('.pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k))); if (near) warm(); paint();
   }
   function paint() {
+    figure(); read();
     if (MW) {
       mg.clearRect(0, 0, MW, MH); mg.imageSmoothingEnabled = false; mg.drawImage(off, 0, 0, MW, MH);
       const rh = MH / 30; mg.strokeStyle = POM; mg.lineWidth = 3; mg.strokeRect(1.5, Math.max(1.5, f * rh - 1), MW - 3, Math.min(rh + 2, MH - 3));
@@ -135,15 +153,22 @@ onLang.push(pages);
     const P = p => { const x = p[0] - S.c[0], y = p[1] - S.c[1], z = p[2] - S.c[2], a = x * cy + z * sy, b = -x * sy + z * cy, c = y * cp - b * sp, q = 5 / (5 + y * sp + b * cp); return [W / 2 + a * k * q, H / 2 - c * k * q, q]; };
     const L = (a, b, w, c) => { sg.strokeStyle = c; sg.lineWidth = w; sg.beginPath(); sg.moveTo(a[0], a[1]); sg.lineTo(b[0], b[1]); sg.stroke(); }, D = (a, r, c) => { sg.fillStyle = c; sg.beginPath(); sg.arc(a[0], a[1], r * a[2], 0, 7); sg.fill(); };
     sg.clearRect(0, 0, W, H); sg.lineCap = 'round';
-    S.h.forEach(h => [4, 8, 12, 16, 20].forEach(j => { for (let i = 1; i <= f; i++) L(P(h[i - 1][j]), P(h[i][j]), 1, OLIVE); }));
     const B = S.p[f].map(P); [[1, 2], [1, 3], [2, 4]].forEach(([a, b]) => L(B[a], B[b], 2, INK)); [1, 2, 3, 4].forEach(i => D(B[i], 5, INK));
     S.f[f].map(P).forEach(q => D(q, 3.6, INK));
-    S.h.forEach((h, s) => { sg.globalAlpha = S.on[s][f] ? 1 : .22; const Q = h[f].map(P); BONES.forEach(([a, b]) => L(Q[a], Q[b], 2, POM)); Q.forEach(q => D(q, 3.8, POM)); sg.globalAlpha = 1; });
+    const Q = S.h[0][f].map(P), F = S.f[f].map(P); sg.globalAlpha = S.on[0][f] ? 1 : S.on[0].slice(0, f).includes(true) ? .28 : 0; BONES.forEach(([a, b]) => L(Q[a], Q[b], 2, POM)); Q.forEach(q => D(q, 3.8, POM));
+    /* names beside the dots */
+    const lb = ui('lb'), say = (s, x, y, al, c) => { sg.textAlign = al; sg.fillStyle = c; sg.fillText(s, x, y); }; sg.font = `500 ${W < 240 ? 13 : 15}px Alexandria, sans-serif`; sg.textBaseline = 'middle'; sg.direction = lang === 'ar' ? 'rtl' : 'ltr';
+    const right = Q[9][0] > W / 2, hx = Q.map(q => q[0]), hy = Q.map(q => q[1]); say(lb[3], (Math.min(...hx) + Math.max(...hx)) / 2, Math.max(12, Math.min(...hy) - 16), 'center', POM); sg.globalAlpha = 1;
+    const fx = F.map(q => q[0]), fy = F.map(q => q[1]), my = (Math.min(...fy) + Math.max(...fy)) / 2; right ? say(lb[0], Math.min(...fx) - 14, my, 'right', INK) : say(lb[0], Math.max(...fx) + 14, my, 'left', INK);
+    say(lb[1], (B[1][0] + B[2][0]) / 2, (B[1][1] + B[2][1]) / 2 + 20, 'center', INK); if (W < 240) return; const e = B[3][1] > B[4][1] ? B[3] : B[4], out = e[0] > W / 2; say(lb[2], e[0] + (out ? -14 : 14), e[1], out ? 'right' : 'left', INK);
   }
   const T = turner($('#matturn'), i => { f = i; paint(); });
   new ResizeObserver(() => { [MW, MH] = fit(mc, mg); paint(); }).observe(mc);
   new ResizeObserver(() => { [W, H] = fit(sc, sg); paint(); }).observe(sc);
-  T.go(14); pick('asslema');
+  new ResizeObserver(() => { [FW, FH] = fit(fc, fg); figure(); }).observe(fc);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); near = true; figure(); warm(); } }, { rootMargin: '500px' }).observe(fc);
+  onLang.push(() => paint()); document.fonts.load('500 15px Alexandria', 'hand اليد').then(() => paint(), () => {});
+  T.go(25); pick('asslema');
   $$('.pick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.s)));
   const row = e => { const r = mc.getBoundingClientRect(); T.stop(); T.go(Math.floor((e.clientY - r.top) / r.height * 30)); };
   mc.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') row(e); }); mc.addEventListener('pointerdown', row);
